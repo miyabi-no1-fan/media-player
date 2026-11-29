@@ -74,7 +74,7 @@ class Video {
     bool render();
     void pause();
     void seek(std::int64_t target_us);
-    void handle_mouse_click();
+    void handle_mouse_click_left();
     void get_cursor();
     void hide_cursor();
     void show_cursor();

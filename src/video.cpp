@@ -74,7 +74,7 @@ void Video::play() {
             int click_left = glfwGetMouseButton(w, GLFW_MOUSE_BUTTON_LEFT);
 
             if (click_left == GLFW_PRESS) {
-                if (!click_left_locked) handle_mouse_click();
+                if (!click_left_locked) handle_mouse_click_left();
                 click_left_locked = true;
             }
 
@@ -290,7 +290,7 @@ void Video::hide_progress_bar() {
     should_hide_progress_bar = true;
 }
 
-void Video::handle_mouse_click() {
+void Video::handle_mouse_click_left() {
     if (!should_hide_progress_bar) {
         double x, y;
         glfwGetCursorPos(window.get_window(), &x, &y);
