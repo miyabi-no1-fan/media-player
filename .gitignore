@@ -2,3 +2,4 @@ build/
 .cache/
 resources/
 compile_commands.json
+shaders/dist
