@@ -310,6 +310,14 @@ void Video::handle_mouse_click() {
             seek(static_cast<std::int64_t>(target_us));
             return;
         }
+
+        // In shaders/progress_bar/bar.vert
+        // x range: -1 -> 1
+        // y range: 0.9 -> 1
+        if (-1.0 <= x && x <= 1.0 &&
+            0.9 <= y && y <= 1.0) {
+            return;
+        }
     }
     pause();
 }
