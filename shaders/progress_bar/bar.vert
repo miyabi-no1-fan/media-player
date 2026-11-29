@@ -17,14 +17,26 @@
 */
 #version 450
 
-layout(location = 0) out vec4 out_color;
-layout(location = 0) in float color;
+layout(location = 0) out float frag_color;
+
+const vec2 positions[4] = {
+    vec2(-1, 0.90),
+    vec2(1, 0.90),
+    vec2(-1, 1),
+    vec2(1, 1),
+};
+const float colors[4] = { 0, 1, 0, 1 };
 
 layout(set = 0, binding = 0, std140) uniform UBO {
-    float progress;
+    bool should_hide;
 };
 
 void main() {
-    if (color > progress) discard;
-    out_color = vec4(1, 0, 0, 1);
+    if (should_hide) {
+        gl_Position = vec4(0, 0, 0, 1);
+    } else {
+        vec2 position = positions[gl_VertexIndex];
+        gl_Position = vec4(position, 0.2, 1.0);
+        frag_color = colors[gl_VertexIndex];
+    }
 }

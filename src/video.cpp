@@ -206,21 +206,20 @@ bool Video::render() {
         if (state.has_all_queue_ended()) return false;
     }
 
-    float progress =
-        (should_hide_progress_bar)
-            ? 0.f
-            : static_cast<float>(state.current_us()) / static_cast<float>(duration_us);
+    float progress = static_cast<float>(state.current_us()) / static_cast<float>(duration_us);
 
     if (!decoded &&
         !window.was_window_resized() &&
-        progress == prev_progress)
+        progress == prev_progress &&
+        should_hide_progress_bar == prev_should_hide_progress_bar)
         return true;
 
     prev_progress = progress;
+    prev_should_hide_progress_bar = should_hide_progress_bar;
 
     if (auto i = renderer.acquire_next_frame()) {
         if (tx_video) tx_video->update(decoded.get(), transformation, *i);
-        if (tx_progress) tx_progress->update(progress, *i);
+        if (tx_progress) tx_progress->update(progress, should_hide_progress_bar, *i);
         renderer.record_command_buffer(*i);
         renderer.submit_frame(*i);
     }

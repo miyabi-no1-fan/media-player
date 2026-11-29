@@ -66,8 +66,8 @@ void Renderer::create_swap_chain() {
 void Renderer::create_descriptor_pool() {
     descriptor_pool =
         DescriptorPool::Builder(ctx)
-            .set_max_sets(swap_chain->image_count() * 2)
-            .add_pool_size(vk::DescriptorType::eUniformBuffer, swap_chain->image_count() * 2)
+            .set_max_sets(swap_chain->image_count() * 3)
+            .add_pool_size(vk::DescriptorType::eUniformBuffer, swap_chain->image_count() * 3)
             .add_pool_size(vk::DescriptorType::eCombinedImageSampler, swap_chain->image_count() * 3)
             .build();
 }

@@ -15,7 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-#include "textures/progress_bar.hpp"
+#include "textures/progress_bar/progress.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -29,23 +29,23 @@
 #include "renderer.hpp"
 
 static constexpr std::uint8_t vertex_shader[] = {
-#embed "../../shaders/dist/progress_bar.vert.spv"
+#embed "../../shaders/dist/progress_bar/progress.vert.spv"
 };
 static constexpr std::uint8_t fragment_shader[] = {
-#embed "../../shaders/dist/progress_bar.frag.spv"
+#embed "../../shaders/dist/progress_bar/progress.frag.spv"
 };
 static_assert(sizeof(vertex_shader) % sizeof(std::uint32_t) == 0);
 static_assert(sizeof(fragment_shader) % sizeof(std::uint32_t) == 0);
 
 namespace aglea {
 
-void ProgressBar::init() {
+void Progress::init() {
     create_ubo();
     create_descriptors();
     create_pipeline();
 }
 
-void ProgressBar::create_ubo() {
+void Progress::create_ubo() {
     ubo.clear();
     ubo.resize(renderer.swap_chain->image_count());
     for (auto&& v : ubo) {
@@ -58,13 +58,15 @@ void ProgressBar::create_ubo() {
         v->map();
         auto* m = static_cast<UBO*>(v->get_mapped_memory());
         m->progress = 0.f;
+        m->should_hide = true;
     }
 }
 
-void ProgressBar::create_descriptors() {
+void Progress::create_descriptors() {
     descriptor_set_layout =
         DescriptorSetLayout::Builder(renderer.ctx)
-            .add_binding(0, vk::DescriptorType::eUniformBuffer, vk::ShaderStageFlagBits::eFragment)
+            .add_binding(0, vk::DescriptorType::eUniformBuffer,
+                         vk::ShaderStageFlagBits::eFragment | vk::ShaderStageFlagBits::eVertex)
             .build();
 
     descriptor_sets.clear();
@@ -77,7 +79,7 @@ void ProgressBar::create_descriptors() {
     }
 }
 
-void ProgressBar::create_pipeline() {
+void Progress::create_pipeline() {
     pipeline_layout =
         renderer.ctx.device->createPipelineLayoutUnique(vk::PipelineLayoutCreateInfo(
             vk::PipelineLayoutCreateFlags(),
@@ -100,13 +102,14 @@ void ProgressBar::create_pipeline() {
         pipeline_config);
 }
 
-void ProgressBar::update(float progress, std::uint32_t i) {
+void Progress::update(float progress, bool should_hide, std::uint32_t i) {
     static_cast<UBO*>(ubo[i]->get_mapped_memory())->progress = progress;
+    static_cast<UBO*>(ubo[i]->get_mapped_memory())->should_hide = should_hide;
 }
 
-void ProgressBar::pre(const vk::UniqueCommandBuffer&, std::uint32_t) {}
+void Progress::pre(const vk::UniqueCommandBuffer&, std::uint32_t) {}
 
-void ProgressBar::draw(const vk::UniqueCommandBuffer& cmd, std::uint32_t i) {
+void Progress::draw(const vk::UniqueCommandBuffer& cmd, std::uint32_t i) {
     pipeline->bind(cmd);
     cmd->bindDescriptorSets(
         vk::PipelineBindPoint::eGraphics,

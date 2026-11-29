@@ -43,7 +43,6 @@ class Video {
     float cursor_y;
     std::int64_t static_cursor_us = 0;
     bool should_hide_progress_bar = false;
-    float prev_progress = 0.f;
     bool has_video = false;
     UniqueAVFrame pending_frame;
 
@@ -53,6 +52,9 @@ class Video {
     std::unique_ptr<aglea::ProgressBar> tx_progress = nullptr;
 
     VideoState state;
+
+    float prev_progress = 0.f;
+    bool prev_should_hide_progress_bar = false;
 
    public:
     Video(std::uint32_t width,

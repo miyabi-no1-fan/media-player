@@ -17,42 +17,41 @@
 */
 #pragma once
 #include <cstdint>
-#include <memory>
-#include <vector>
 #include <vulkan/vulkan.hpp>
 
-#include "buffer.hpp"
-#include "descriptors.hpp"
-#include "pipeline.hpp"
 #include "renderer.hpp"
 #include "textures.hpp"
+#include "textures/progress_bar/bar.hpp"
+#include "textures/progress_bar/progress.hpp"
 
 namespace aglea {
 
 class ProgressBar : public Texture {
-    Renderer& renderer;
-    std::unique_ptr<GraphicsPipeline> pipeline;
-    vk::UniquePipelineLayout pipeline_layout;
-    std::unique_ptr<DescriptorSetLayout> descriptor_set_layout;
-    std::vector<vk::UniqueDescriptorSet> descriptor_sets;
-
-    struct UBO {
-        // current / duration
-        float progress;
-    };
-    std::vector<std::unique_ptr<Buffer>> ubo;
+    Progress progress;
+    Bar bar;
 
    public:
-    ProgressBar(Renderer& renderer) : renderer(renderer) {}
-    void init() override;
-    void update(float progress, std::uint32_t i);
-    void pre(const vk::UniqueCommandBuffer& cmd, std::uint32_t i) override;
-    void draw(const vk::UniqueCommandBuffer& cmd, std::uint32_t i) override;
+    ProgressBar(Renderer& renderer) : progress(renderer), bar(renderer) {}
 
-   private:
-    void create_ubo();
-    void create_descriptors();
-    void create_pipeline();
+    void init() override {
+        progress.init();
+        bar.init();
+    }
+
+    void update(float progress, bool should_hide, std::uint32_t i) {
+        this->progress.update(progress, should_hide, i);
+        bar.update(should_hide, i);
+    }
+
+    void pre(const vk::UniqueCommandBuffer& cmd, std::uint32_t i) override {
+        progress.pre(cmd, i);
+        bar.pre(cmd, i);
+    }
+
+    void draw(const vk::UniqueCommandBuffer& cmd, std::uint32_t i) override {
+        progress.draw(cmd, i);
+        bar.draw(cmd, i);
+    }
 };
 
 }  // namespace aglea
