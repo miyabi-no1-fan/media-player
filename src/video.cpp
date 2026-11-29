@@ -47,6 +47,7 @@ void Video::play() {
 
     bool key_space_locked = false;
     bool click_left_locked = false;
+    bool hold_left_locked = false;
 
     std::int64_t key_cooldown_us = 0;
     constexpr std::int64_t COOLDOWN = AV_TIME_BASE * 2 / 10;  // 0.2s
@@ -74,13 +75,14 @@ void Video::play() {
             int click_left = glfwGetMouseButton(w, GLFW_MOUSE_BUTTON_LEFT);
 
             if (click_left == GLFW_PRESS) {
-                if (!try_handle_mouse_hold_left(click_left_locked) &&
-                    !click_left_locked) pause();
+                if (try_handle_mouse_hold_left(hold_left_locked)) hold_left_locked = true;
+                else if (!click_left_locked) pause();
                 click_left_locked = true;
             }
 
             if (click_left == GLFW_RELEASE) {
                 click_left_locked = false;
+                hold_left_locked = false;
             }
         }
 
@@ -287,7 +289,7 @@ void Video::hide_progress_bar() {
  *  @return true if the event was handled by this function,
  *          false if the event was not handled by this function.
  */
-bool Video::try_handle_mouse_hold_left(bool click_left_locked) {
+bool Video::try_handle_mouse_hold_left(bool hold_left_locked) {
     if (!should_hide_progress_bar) {
         double x, y;
         glfwGetCursorPos(window.get_window(), &x, &y);
@@ -301,7 +303,7 @@ bool Video::try_handle_mouse_hold_left(bool click_left_locked) {
         // x range: -0.98 -> 0.98
         // y range: 0.94 -> 0.96
         if (-0.98 <= rx && rx <= 0.98 &&
-            (click_left_locked ||
+            (hold_left_locked ||
              (0.94 <= ry && ry <= 0.96))) {
             // -0.98 * a + b = 0
             //  0.98 * a + b = 1
@@ -316,7 +318,7 @@ bool Video::try_handle_mouse_hold_left(bool click_left_locked) {
         // x range: -1 -> 1
         // y range: 0.9 -> 1
         if (-1.0 <= rx && rx <= 1.0 &&
-            (click_left_locked ||
+            (hold_left_locked ||
              (0.9 <= ry && ry <= 1.0))) {
             return true;
         }
