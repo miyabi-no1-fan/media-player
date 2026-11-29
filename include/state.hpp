@@ -152,8 +152,6 @@ class VideoState {
         while (state->video_frame_queue.try_pop());
         // state->video_frame_queue.wait_until_end();
         state->audio_frame_queue.wait_until_end();
-        state->video_packet_queue.wait_until_end();
-        state->audio_packet_queue.wait_until_end();
     }
     void quit() {
         state->should_quit.store(true);
