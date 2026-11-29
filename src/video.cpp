@@ -74,7 +74,8 @@ void Video::play() {
             int click_left = glfwGetMouseButton(w, GLFW_MOUSE_BUTTON_LEFT);
 
             if (click_left == GLFW_PRESS) {
-                if (!click_left_locked) handle_mouse_click_left();
+                if (!try_handle_mouse_hold_left(click_left_locked) &&
+                    !click_left_locked) pause();
                 click_left_locked = true;
             }
 
@@ -290,7 +291,11 @@ void Video::hide_progress_bar() {
     should_hide_progress_bar = true;
 }
 
-void Video::handle_mouse_click_left() {
+/**
+ *  @return true if the event was handled by this function,
+ *          false if the event was not handled by this function.
+ */
+bool Video::try_handle_mouse_hold_left(bool click_left_locked) {
     if (!should_hide_progress_bar) {
         double x, y;
         glfwGetCursorPos(window.get_window(), &x, &y);
@@ -304,23 +309,25 @@ void Video::handle_mouse_click_left() {
         // x range: -0.98 -> 0.98
         // y range: 0.94 -> 0.96
         if (-0.98 <= rx && rx <= 0.98 &&
-            0.94 <= ry && ry <= 0.96) {
+            (click_left_locked ||
+             (0.94 <= ry && ry <= 0.96))) {
             // -0.98 * a + b = 0
             //  0.98 * a + b = 1
             // => a = 25 / 49, b = 1 / 2
             double progress = x * 25.0 / 49.0 + 0.5;
             double target_us = static_cast<double>(duration_us) * progress;
             seek(static_cast<std::int64_t>(target_us));
-            return;
+            return true;
         }
 
         // In shaders/progress_bar/bar.vert
         // x range: -1 -> 1
         // y range: 0.9 -> 1
         if (-1.0 <= rx && rx <= 1.0 &&
-            0.9 <= ry && ry <= 1.0) {
-            return;
+            (click_left_locked ||
+             (0.9 <= ry && ry <= 1.0))) {
+            return true;
         }
     }
-    pause();
+    return false;
 }
