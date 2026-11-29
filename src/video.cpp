@@ -88,11 +88,7 @@ void Video::play() {
             int key_right = glfwGetKey(w, GLFW_KEY_RIGHT);
 
             if (key_right == GLFW_PRESS) {
-                auto target_us = std::clamp(
-                    state.current_us() + 10 * AV_TIME_BASE,
-                    std::int64_t(0),
-                    duration_us);
-                seek(target_us);
+                seek(state.current_us() + 10 * AV_TIME_BASE);
                 show_progress_bar();
                 key_cooldown_us = COOLDOWN;
             }
@@ -102,11 +98,7 @@ void Video::play() {
             int key_left = glfwGetKey(w, GLFW_KEY_LEFT);
 
             if (key_left == GLFW_PRESS) {
-                auto target_us = std::clamp(
-                    state.current_us() - 10 * AV_TIME_BASE,
-                    std::int64_t(0),
-                    duration_us);
-                seek(target_us);
+                seek(state.current_us() - 10 * AV_TIME_BASE);
                 show_progress_bar();
                 key_cooldown_us = COOLDOWN;
             }
@@ -143,7 +135,7 @@ void Video::pause() {
 }
 
 void Video::seek(std::int64_t target_us) {
-    state.seek(target_us);
+    state.seek(std::clamp(target_us, std::int64_t(0), duration_us));
 
     pending_frame = nullptr;
 
