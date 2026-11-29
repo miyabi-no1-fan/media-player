@@ -16,7 +16,6 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 #pragma once
-#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -33,9 +32,6 @@ extern "C" {
 #include "window.hpp"
 
 class Video {
-    std::size_t width = 1280;
-    std::size_t height = 720;
-    std::size_t bpp = 3;
     std::int64_t frame_time_us = static_cast<std::int64_t>(AV_TIME_BASE / 60.f);
     std::int64_t duration_us;
     aglea::mat2x2 transformation = aglea::mat2x2::identity();
@@ -70,11 +66,6 @@ class Video {
     Video& operator=(const Video&) = delete;
     Video(Video&&) = delete;
     Video& operator=(Video&&) = delete;
-
-    std::size_t get_width() const { return width; }
-    std::size_t get_height() const { return height; }
-    std::size_t row_stride() const { return width * bpp; }
-    std::size_t size() const { return height * row_stride(); }
 
     void play();
     bool should_close() { return window.should_close(); }

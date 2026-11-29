@@ -20,9 +20,7 @@
 #include <algorithm>
 #include <chrono>
 #include <condition_variable>
-#include <cstddef>
 #include <cstdint>
-#include <cstdlib>
 #include <limits>
 #include <memory>
 #include <utility>
@@ -228,9 +226,7 @@ bool Video::render() {
 }
 
 Video::Video(std::uint32_t width, std::uint32_t height, double fps, std::int64_t duration_us, const std::string& name, aglea::mat2x2 transformation)
-    : width(static_cast<std::size_t>(width)),
-      height(static_cast<std::size_t>(height)),
-      frame_time_us(static_cast<std::int64_t>(AV_TIME_BASE / fps)),
+    : frame_time_us(static_cast<std::int64_t>(AV_TIME_BASE / fps)),
       duration_us(duration_us),
       transformation(transformation),
       window(width, height, name, 1.0 / fps),
@@ -247,7 +243,7 @@ Video::Video(std::uint32_t width, std::uint32_t height, double fps, std::int64_t
 
 Video::Video(std::int64_t duration_us, const std::string& name)
     : duration_us(duration_us),
-      window(width, height, name, 1.0 / 60),
+      window(1280, 720, name, 1.0 / 60),
       renderer(window) {
     tx_progress = std::make_unique<aglea::ProgressBar>(renderer);
     tx_progress->init();
