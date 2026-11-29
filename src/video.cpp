@@ -19,6 +19,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <condition_variable>
 #include <cstdint>
 #include <limits>
@@ -296,16 +297,18 @@ void Video::handle_mouse_click() {
         x = x * 2.0 / window.get_width() - 1.0;
         y = y * 2.0 / window.get_height() - 1.0;
 
+        double rx = std::round(x * 100.0) / 100.0;
+        double ry = std::round(y * 100.0) / 100.0;
+
         // In shaders/progress_bar/progress.vert
         // x range: -0.98 -> 0.98
         // y range: 0.94 -> 0.96
-
-        if (-0.98 < x && x < 0.98 &&
-            0.94 < y && y < 0.96) {
+        if (-0.98 <= rx && rx <= 0.98 &&
+            0.94 <= ry && ry <= 0.96) {
             // -0.98 * a + b = 0
             //  0.98 * a + b = 1
             // => a = 25 / 49, b = 1 / 2
-            double progress = x * 25 / 49 + 0.5;
+            double progress = x * 25.0 / 49.0 + 0.5;
             double target_us = static_cast<double>(duration_us) * progress;
             seek(static_cast<std::int64_t>(target_us));
             return;
@@ -314,8 +317,8 @@ void Video::handle_mouse_click() {
         // In shaders/progress_bar/bar.vert
         // x range: -1 -> 1
         // y range: 0.9 -> 1
-        if (-1.0 <= x && x <= 1.0 &&
-            0.9 <= y && y <= 1.0) {
+        if (-1.0 <= rx && rx <= 1.0 &&
+            0.9 <= ry && ry <= 1.0) {
             return;
         }
     }
