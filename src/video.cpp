@@ -62,7 +62,7 @@ void Video::play() {
             int key_space = glfwGetKey(w, GLFW_KEY_SPACE);
 
             if (key_space == GLFW_PRESS) {
-                if (!key_space_locked) pause();
+                if (!key_space_locked) toggle_pause();
                 key_space_locked = true;
             }
 
@@ -76,7 +76,7 @@ void Video::play() {
 
             if (click_left == GLFW_PRESS) {
                 if (try_handle_mouse_hold_left(hold_left_locked)) hold_left_locked = true;
-                else if (!click_left_locked) pause();
+                else if (!click_left_locked) toggle_pause();
                 click_left_locked = true;
             }
 
@@ -127,7 +127,7 @@ void Video::play() {
     state.quit();
 }
 
-void Video::pause() {
+void Video::toggle_pause() {
     if (!state.is_paused()) {
         show_progress_bar();
         state.pause();

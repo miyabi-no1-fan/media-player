@@ -72,7 +72,7 @@ class Video {
 
    private:
     bool render();
-    void pause();
+    void toggle_pause();
     void seek(std::int64_t target_us);
     bool try_handle_mouse_hold_left(bool hold_left_locked);
     void get_cursor();
