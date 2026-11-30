@@ -40,6 +40,7 @@ class Video {
     std::int64_t static_cursor_us = 0;
     bool should_hide_progress_bar = false;
     bool has_video = false;
+    bool should_render_anyway = false;
     UniqueAVFrame pending_frame;
 
     aglea::Window window;

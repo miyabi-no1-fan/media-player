@@ -139,6 +139,10 @@ void Video::toggle_pause() {
 void Video::seek(std::int64_t target_us) {
     state.seek(std::clamp(target_us, std::int64_t(0), duration_us));
 
+    // if we're pausing, this flag mean we'll just take the next frame
+    // and render it anyway
+    if (has_video) should_render_anyway = true;
+
     pending_frame = nullptr;
 
     // seek will re-open the queue, so we need to close it again
@@ -149,7 +153,7 @@ bool Video::render() {
     window.poll_events();
 
     UniqueAVFrame decoded = nullptr;
-    if (!state.is_paused() && has_video) {
+    if ((!state.is_paused() && has_video) || should_render_anyway) {
         auto deadline = std::chrono::steady_clock::now() + std::chrono::microseconds(frame_time_us);
         while (1) {
             UniqueAVFrame frame;
@@ -176,7 +180,10 @@ bool Video::render() {
 
             std::int64_t target = state.current_us();
 
-            if (pts < target - frame_time_us) {
+            if (should_render_anyway) {
+                should_render_anyway = false;
+                decoded = std::move(frame);
+            } else if (pts < target - frame_time_us) {
                 // underrun
                 state.audio_should_wait(true);
                 continue;
