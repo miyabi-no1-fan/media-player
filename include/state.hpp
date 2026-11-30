@@ -128,6 +128,9 @@ class VideoState {
 
         auto new_state = std::make_shared<State>();
         new_state->current_us.store(target_us);
+        // video decode usually slower than audio
+        // so we set this in advance
+        new_state->audio_should_wait.store(true);
         global_state.store(new_state);
 
         state->seek_req.store(true);

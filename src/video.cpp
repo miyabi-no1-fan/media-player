@@ -194,6 +194,9 @@ bool Video::render() {
     }
 
     if (!has_video) {
+        // seek automatically set this flag to true
+        // we need to reset it.
+        state.audio_should_wait(false);
         // We skipped receive because of no video,
         // so we won't receive any EndOfInput signal from decoder.
         // This is the fallback
