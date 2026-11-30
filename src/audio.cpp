@@ -53,6 +53,11 @@ int Audio::callback(void* output_buffer, void*, unsigned int nbuffer_frames,
 
     const auto deadline = start + std::chrono::microseconds(sample_time_us);
 
+    if (self.state.is_seek()) {
+        self.state.handle_seek();
+        self.queue<T>().clear();
+    }
+
     if (self.state.is_paused()) {
         std::memset(buffer, 0, needed * sizeof(T));
         return 0;
@@ -120,11 +125,6 @@ int Audio::callback(void* output_buffer, void*, unsigned int nbuffer_frames,
     self.queue<T>().erase(self.queue<T>().begin(), self.queue<T>().begin() + n);
 
     self.state.next_current_us(sample_time_us);
-
-    if (self.state.is_seek()) {
-        self.state.handle_seek();
-        self.queue<T>().clear();
-    }
 
     return return_code;
 }
