@@ -232,10 +232,10 @@ bool Video::render() {
 }
 
 Video::Video(std::uint32_t width, std::uint32_t height, double fps, std::int64_t duration_us, const std::string& name, aglea::mat2x2 transformation)
-    : frame_time_us(static_cast<std::int64_t>(AV_TIME_BASE / fps)),
+    : frame_time_us(static_cast<std::int64_t>(AV_TIME_BASE / ((std::isnan(fps) || fps < 24.0) ? 24.0 : fps))),
       duration_us(duration_us),
       transformation(transformation),
-      window(width, height, name, 1.0 / fps),
+      window(width, height, name, static_cast<double>(frame_time_us) / static_cast<double>(AV_TIME_BASE)),
       renderer(window) {
     has_video = true;
     tx_video = std::make_unique<aglea::VideoTexture>(renderer, width, height);
