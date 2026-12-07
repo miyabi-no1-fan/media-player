@@ -112,8 +112,13 @@ std::jthread Decoder::launch_video_decoder() {
         bool eof = false;
 
         while (!state.should_quit()) {
-            if (auto packet = state.recv(); packet) TRY(avcodec_send_packet(video->decoder, packet->get()));
-            else {
+            if (auto packet = state.recv(); packet) {
+                if (avcodec_send_packet(video->decoder, packet->get()) < 0) {
+                    avcodec_flush_buffers(video->decoder);
+                    filter.clear();
+                    continue;
+                }
+            } else {
                 if (state.is_seek()) {
                     state.handle_seek();
                     avcodec_flush_buffers(video->decoder);
@@ -126,7 +131,7 @@ std::jthread Decoder::launch_video_decoder() {
                     return;
                 }
 
-                TRY(avcodec_send_packet(video->decoder, nullptr));
+                avcodec_send_packet(video->decoder, nullptr);
                 eof = true;
             }
 
@@ -216,8 +221,13 @@ std::jthread Decoder::launch_audio_decoder() {
         bool eof = false;
 
         while (!state.should_quit()) {
-            if (auto packet = state.recv(); packet) TRY(avcodec_send_packet(audio->decoder, packet->get()));
-            else {
+            if (auto packet = state.recv(); packet) {
+                if (avcodec_send_packet(audio->decoder, packet->get()) < 0) {
+                    avcodec_flush_buffers(audio->decoder);
+                    if (audio->swr) audio->create_swr();
+                    continue;
+                }
+            } else {
                 if (state.is_seek()) {
                     state.handle_seek();
                     avcodec_flush_buffers(audio->decoder);
@@ -230,7 +240,7 @@ std::jthread Decoder::launch_audio_decoder() {
                     return;
                 }
 
-                TRY(avcodec_send_packet(audio->decoder, nullptr));
+                avcodec_send_packet(audio->decoder, nullptr);
                 eof = true;
             }
 
