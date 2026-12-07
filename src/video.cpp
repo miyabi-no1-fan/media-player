@@ -231,14 +231,14 @@ bool Video::render() {
     return true;
 }
 
-Video::Video(std::uint32_t width, std::uint32_t height, double fps, std::int64_t duration_us, const std::string& name, aglea::mat2x2 transformation)
-    : frame_time_us(static_cast<std::int64_t>(AV_TIME_BASE / ((std::isnan(fps) || fps < 24.0) ? 24.0 : fps))),
+Video::Video(double fps, std::int64_t duration_us, const std::string& name, aglea::mat2x2 transformation)
+    : frame_time_us(static_cast<std::int64_t>(static_cast<double>(AV_TIME_BASE) / ((std::isnan(fps) || fps < 24.0) ? 24.0 : fps))),
       duration_us(duration_us),
       transformation(transformation),
-      window(width, height, name, static_cast<double>(frame_time_us) / static_cast<double>(AV_TIME_BASE)),
+      window(1280, 720, name, static_cast<double>(frame_time_us) / static_cast<double>(AV_TIME_BASE)),
       renderer(window) {
     has_video = true;
-    tx_video = std::make_unique<aglea::VideoTexture>(renderer, width, height);
+    tx_video = std::make_unique<aglea::VideoTexture>(renderer, 1280, 720);
     tx_progress = std::make_unique<aglea::ProgressBar>(renderer);
     tx_video->init();
     tx_progress->init();
@@ -248,8 +248,9 @@ Video::Video(std::uint32_t width, std::uint32_t height, double fps, std::int64_t
 }
 
 Video::Video(std::int64_t duration_us, const std::string& name)
-    : duration_us(duration_us),
-      window(1280, 720, name, 1.0 / 60),
+    : frame_time_us(static_cast<std::int64_t>(static_cast<double>(AV_TIME_BASE) / 24.0)),
+      duration_us(duration_us),
+      window(1280, 720, name, static_cast<double>(frame_time_us) / static_cast<double>(AV_TIME_BASE)),
       renderer(window) {
     tx_progress = std::make_unique<aglea::ProgressBar>(renderer);
     tx_progress->init();

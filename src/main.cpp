@@ -89,8 +89,7 @@ int main(int argc, const char* argv[]) try {
         if (!info.no_window && video == nullptr) {
             if (decoder.has_video()) {
                 video = std::make_unique<Video>(
-                    1280, 720,  // window's initial width and height doesn't matter, it's resizable
-                    *decoder.fps(),
+                    decoder.fps().value(),
                     decoder.duration_us(),
                     "media-player: " + info.path,
                     info.transformation);

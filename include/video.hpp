@@ -32,7 +32,7 @@ extern "C" {
 #include "window.hpp"
 
 class Video {
-    std::int64_t frame_time_us = static_cast<std::int64_t>(AV_TIME_BASE / 60.f);
+    std::int64_t frame_time_us;
     std::int64_t duration_us;
     aglea::mat2x2 transformation = aglea::mat2x2::identity();
     float cursor_x;
@@ -41,7 +41,7 @@ class Video {
     bool should_hide_progress_bar = false;
     bool has_video = false;
     bool should_render_anyway = false;
-    UniqueAVFrame pending_frame;
+    UniqueAVFrame pending_frame = nullptr;
 
     aglea::Window window;
     aglea::Renderer renderer;
@@ -54,11 +54,7 @@ class Video {
     bool prev_should_hide_progress_bar = false;
 
    public:
-    Video(std::uint32_t width,
-          std::uint32_t height,
-          double fps,
-          std::int64_t duration_us,
-          const std::string& name,
+    Video(double fps, std::int64_t duration_us, const std::string& name,
           aglea::mat2x2 transformation = aglea::mat2x2::identity());
     Video(std::int64_t duration_us, const std::string& name);
     ~Video();
