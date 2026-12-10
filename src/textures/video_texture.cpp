@@ -206,7 +206,7 @@ void VideoTexture::pre(const vk::UniqueCommandBuffer& cmd, std::uint32_t i) {
         cmd->copyBufferToImage(
             *staging_buffers[i][p]->get_buffer(),
             *image_planes[i][p]->get_image(), vk::ImageLayout::eTransferDstOptimal,
-            vk::BufferImageCopy(0, get_width(p), get_height(p),
+            vk::BufferImageCopy(0, 0, 0,
                                 vk::ImageSubresourceLayers(vk::ImageAspectFlagBits::eColor, 0, 0, 1),
                                 vk::Offset3D(0, 0, 0), image_planes[i][p]->get_extent()));
 
