@@ -34,8 +34,8 @@ class Controller {
     std::function<void(std::int64_t)> seek_callback;
     std::int64_t duration_us;
 
-    float cursor_x;
-    float cursor_y;
+    float cursor_x = 0.0f;
+    float cursor_y = 0.0f;
     std::int64_t static_cursor_us = 0;
     bool should_hide_ui_flag = false;
 
