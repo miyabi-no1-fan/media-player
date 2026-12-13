@@ -12,9 +12,8 @@ file(GLOB_RECURSE SRC CONFIGURE_DEPENDS
 add_executable(${PROJECT_NAME} ${SRC})
 
 set(FLAGS "" CACHE STRING "")
-
-target_compile_options(${PROJECT_NAME} PRIVATE ${DEFAULT_COMPILE_FLAGS} "SHELL:${FLAGS}")
-target_link_options(${PROJECT_NAME} PRIVATE ${DEFAULT_COMPILE_FLAGS} "SHELL:${FLAGS}")
+target_compile_options(${PROJECT_NAME} PRIVATE "SHELL:${FLAGS}")
+target_link_options(${PROJECT_NAME} PRIVATE "SHELL:${FLAGS}")
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 
 # Link ffmpeg
