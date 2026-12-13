@@ -15,31 +15,26 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-#pragma once
-#include <cstdint>
-#include <vulkan/vulkan.hpp>
+#version 450
 
-namespace aglea {
+layout(location = 0) in vec3 position;
+// layout(location = 1) in vec3 color;
+// layout(location = 2) in vec3 normal;
+layout(location = 3) in vec2 texcoord;
 
-class Texture {
-   public:
-    Texture() {}
-    virtual ~Texture() = default;
+layout(location = 0) out float frag_texcoord;
 
-    // only call when device is idle
-    // must Renderer::invalidate_command_buffers() after init()
-    virtual void init() = 0;
-
-    // before begin renderpass
-    virtual void pre(const vk::UniqueCommandBuffer& cmd, std::uint32_t i) = 0;
-
-    // after begin renderpass
-    virtual void draw(const vk::UniqueCommandBuffer& cmd, std::uint32_t i) = 0;
-
-    Texture(const Texture&) = delete;
-    Texture& operator=(const Texture&) = delete;
-    Texture(Texture&&) = default;
-    Texture& operator=(Texture&&) = default;
+layout(set = 0, binding = 0, std140) uniform UBO {
+    float progress;
+    bool should_hide;
 };
 
-}  // namespace aglea
+layout(push_constant, std140, row_major) uniform PushConstant {
+    mat4 model_matrix;
+    mat4 normal_matrix;
+};
+
+void main() {
+    gl_Position = (should_hide) ? vec4(0, 0, 0, 1) : model_matrix * vec4(position, 1.0);
+    frag_texcoord = texcoord.x;
+}

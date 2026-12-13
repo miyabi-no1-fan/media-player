@@ -11,11 +11,9 @@ file(GLOB_RECURSE SRC CONFIGURE_DEPENDS
 
 add_executable(${PROJECT_NAME} ${SRC})
 
-set(DEFAULT_COMPILE_FLAGS -Wall -Wextra -Wpedantic -Werror -Wno-c23-extensions)
-set(EXTRA_COMPILE_FLAGS "" CACHE STRING "C++ extra compile flags")
-
-target_compile_options(${PROJECT_NAME} PRIVATE ${DEFAULT_COMPILE_FLAGS} "SHELL:${EXTRA_COMPILE_FLAGS}")
-target_link_options(${PROJECT_NAME} PRIVATE ${DEFAULT_COMPILE_FLAGS} "SHELL:${EXTRA_COMPILE_FLAGS}")
+set(FLAGS "" CACHE STRING "")
+target_compile_options(${PROJECT_NAME} PRIVATE "SHELL:${FLAGS}")
+target_link_options(${PROJECT_NAME} PRIVATE "SHELL:${FLAGS}")
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 
 # Link ffmpeg
@@ -41,34 +39,33 @@ else()
     target_link_libraries(${PROJECT_NAME} PRIVATE PkgConfig::LIBAV)
 endif()
 
-# Link glfw and audio
-set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
-set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+# Link rtaudio
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(RTAUDIO_INSTALL OFF CACHE BOOL "" FORCE)
 set(RTAUDIO_BUILD_STATIC_LIBS ON CACHE BOOL "" FORCE)
-
 include(FetchContent)
-
-FetchContent_Declare(glfw
-    GIT_REPOSITORY https://github.com/glfw/glfw.git
-    GIT_TAG 3.5.1
-    GIT_PROGRESS TRUE
-)
 FetchContent_Declare(rtaudio
     GIT_REPOSITORY https://github.com/thestk/rtaudio.git
     GIT_TAG 6.0.1
     GIT_PROGRESS TRUE
 )
-FetchContent_MakeAvailable(glfw rtaudio)
+FetchContent_MakeAvailable(rtaudio)
+target_link_libraries(${PROJECT_NAME} PRIVATE rtaudio)
 
-target_link_libraries(${PROJECT_NAME} PRIVATE glfw rtaudio)
+# Link aglea
+FetchContent_Declare(aglea
+    GIT_REPOSITORY https://github.com/miyabi-no1-fan/aglea.git
+    GIT_TAG main
+    GIT_PROGRESS TRUE
+)
+FetchContent_MakeAvailable(aglea)
+target_link_libraries(${PROJECT_NAME} PRIVATE aglea)
 
 # Link Vulkan and compile shaders
 find_package(Vulkan REQUIRED COMPONENTS glslc)
 
-set(SHADER_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/shaders)
-set(SHADER_BIN_DIR ${CMAKE_CURRENT_SOURCE_DIR}/shaders/dist)
+set(SHADER_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders)
+set(SHADER_BIN_DIR ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/dist)
 
 file(GLOB_RECURSE SHADER_SOURCES CONFIGURE_DEPENDS
     ${SHADER_SRC_DIR}/*.vert

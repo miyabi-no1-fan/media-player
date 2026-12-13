@@ -37,8 +37,8 @@ extern "C" {
 #include "state.hpp"
 
 template <typename T>
-int Audio::callback(void* output_buffer, void*, unsigned int nbuffer_frames,
-                    double, RtAudioStreamStatus, void* user_data) {
+int Audio::callback(void* output_buffer, void*, unsigned int nbuffer_frames, double,
+                    RtAudioStreamStatus, void* user_data) {
     Audio& self = *static_cast<Audio*>(user_data);
     T* buffer = static_cast<T*>(output_buffer);
 
@@ -46,8 +46,8 @@ int Audio::callback(void* output_buffer, void*, unsigned int nbuffer_frames,
 
     auto start = std::chrono::steady_clock::now();
 
-    const std::size_t needed = static_cast<std::size_t>(nbuffer_frames) *
-                               static_cast<std::size_t>(self.channels);
+    const std::size_t needed =
+        static_cast<std::size_t>(nbuffer_frames) * static_cast<std::size_t>(self.channels);
     const std::int64_t sample_time_us = (static_cast<std::int64_t>(nbuffer_frames) * AV_TIME_BASE) /
                                         static_cast<std::int64_t>(self.sample_rate);
 
@@ -130,13 +130,14 @@ int Audio::callback(void* output_buffer, void*, unsigned int nbuffer_frames,
 }
 
 Audio::Audio(unsigned int channels, unsigned int sample_rate, RtAudioFormat sample_format)
-    : dac(RtAudio::UNSPECIFIED, [](RtAudioErrorType, const std::string& msg) {
+    : dac(RtAudio::UNSPECIFIED,
+          [](RtAudioErrorType, const std::string& msg) {
           #ifdef NDEBUG
-          (void)msg;
+              (void)msg;
           #else
           std::cerr << msg << std::endl;
           #endif
-      }),
+          }),
       channels(channels),
       sample_rate(sample_rate) {
     RtAudio::StreamParameters parameters;
@@ -170,6 +171,5 @@ Audio::~Audio() {
 
 void Audio::play() {
     state.init();
-    if (dac.startStream())
-        throw std::runtime_error(dac.getErrorText());
+    if (dac.startStream()) throw std::runtime_error(dac.getErrorText());
 }

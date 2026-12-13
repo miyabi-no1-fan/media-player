@@ -107,9 +107,13 @@ class Decoder {
         AVCodecContext* decoder = nullptr;
         ~Stream() { avcodec_free_context(&decoder); }
         Stream() {}
-        Stream(int i, const AVCodec* c, AVCodecContext* d) : stream_index(i), codec(c), decoder(d) {}
+        Stream(int i, const AVCodec* c, AVCodecContext* d)
+            : stream_index(i), codec(c), decoder(d) {}
         Stream(const Stream&) = delete;
-        Stream(Stream&& o) noexcept : stream_index(o.stream_index), codec(o.codec), decoder(std::exchange(o.decoder, nullptr)) {}
+        Stream(Stream&& o) noexcept
+            : stream_index(o.stream_index),
+              codec(o.codec),
+              decoder(std::exchange(o.decoder, nullptr)) {}
     };
 
     struct VideoStream : Stream {
@@ -125,21 +129,21 @@ class Decoder {
         }
         void create_swr() {
             AVSampleFormat fmt;
-            auto it = supported_audio_formats.find(
-                av_sample_fmt_is_planar(decoder->sample_fmt)
-                    ? av_get_packed_sample_fmt(decoder->sample_fmt)
-                    : decoder->sample_fmt);
+            auto it =
+                supported_audio_formats.find(av_sample_fmt_is_planar(decoder->sample_fmt)
+                                                 ? av_get_packed_sample_fmt(decoder->sample_fmt)
+                                                 : decoder->sample_fmt);
             if (it != supported_audio_formats.end()) fmt = it->first;
             else fmt = supported_audio_formats.begin()->first;
 
             swr_free(&swr);
-            swr_alloc_set_opts2(&swr,
-                                &decoder->ch_layout, fmt, decoder->sample_rate,
-                                &decoder->ch_layout, decoder->sample_fmt, decoder->sample_rate,
-                                0, nullptr);
+            swr_alloc_set_opts2(&swr, &decoder->ch_layout, fmt, decoder->sample_rate,
+                                &decoder->ch_layout, decoder->sample_fmt, decoder->sample_rate, 0,
+                                nullptr);
             swr_init(swr);
         }
-        AudioStream(AudioStream&& o) noexcept : Stream(std::move(o)), swr(std::exchange(o.swr, nullptr)) {}
+        AudioStream(AudioStream&& o) noexcept
+            : Stream(std::move(o)), swr(std::exchange(o.swr, nullptr)) {}
         ~AudioStream() { swr_free(&swr); }
     };
 
@@ -197,9 +201,7 @@ class Decoder {
         return std::nullopt;
     }
 
-    std::int64_t duration_us() const {
-        return ictx->duration;
-    }
+    std::int64_t duration_us() const { return ictx->duration; }
 
     // for audio
     std::optional<int> input_audio_channels() const {
@@ -254,9 +256,13 @@ class Decoder {
     bool init_hw_decoder(const AVCodec* codec, AVHWDeviceType type);
     void init_filter_descr(const std::string path);
     void discard_unused_streams(const std::set<AVMediaType> used_streams);
-    std::int64_t start_time_us() const { return ictx->start_time == AV_NOPTS_VALUE ? 0 : ictx->start_time; }
-    static int init_filters(Filter& filter, const Decoder::VideoStream& video, AVRational time_base, const std::string& filter_descr);
+    std::int64_t start_time_us() const {
+        return ictx->start_time == AV_NOPTS_VALUE ? 0 : ictx->start_time;
+    }
+    static int init_filters(Filter& filter, const Decoder::VideoStream& video, AVRational time_base,
+                            const std::string& filter_descr);
     std::jthread launch_video_decoder();
     std::jthread launch_audio_decoder();
-    static int resample_audio(const AudioStream& audio, UniqueAVFrame& output, const UniqueAVFrame& input);
+    static int resample_audio(const AudioStream& audio, UniqueAVFrame& output,
+                              const UniqueAVFrame& input);
 };

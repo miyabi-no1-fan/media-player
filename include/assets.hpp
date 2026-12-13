@@ -15,20 +15,32 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-#version 450
+#pragma once
+#include <aglea/device.hpp>
+#include <aglea/model.hpp>
+#include <memory>
+#include <span>
 
-layout(location = 0) out vec4 out_color;
-layout(location = 0) in float color;
+namespace assets {
 
-layout(set = 0, binding = 0, std140) uniform UBO {
-    float progress;
-    bool should_hide;
+class AssetsContext {
+   public:
+    ~AssetsContext();
 };
 
-void main() {
-    if (color > progress) {
-        out_color = vec4(0.2, 0.2, 0.2, 1);
-    } else {
-        out_color = vec4(1, 0, 0, 1);
-    }
-}
+namespace shaders {
+std::span<const char> video_frag();
+std::span<const char> video_vert();
+namespace ui {
+std::span<const char> background_frag();
+std::span<const char> background_vert();
+std::span<const char> progress_bar_frag();
+std::span<const char> progress_bar_vert();
+}  // namespace ui
+}  // namespace shaders
+
+namespace models {
+std::shared_ptr<aglea::Model> unit_square(const aglea::Device& device);
+}  // namespace models
+
+}  // namespace assets

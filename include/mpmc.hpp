@@ -95,7 +95,8 @@ class MPMCQueue {
     template <typename D>
     std::expected<T, std::cv_status> pop_deadline(D&& deadline) {
         std::unique_lock lock(mutex);
-        auto status = not_empty.wait_until(lock, deadline, [&] { return closed || !queue.empty(); });
+        auto status =
+            not_empty.wait_until(lock, deadline, [&] { return closed || !queue.empty(); });
         if (queue.empty()) return std::unexpected(static_cast<std::cv_status>(!status));
         T value = std::move(queue.front());
         queue.pop();

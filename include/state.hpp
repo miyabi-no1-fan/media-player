@@ -121,11 +121,8 @@ class VideoState {
     bool is_paused() const { return state->paused.load(); }
     void pause() { state->paused.store(true); }
     void play() { state->paused.store(false); }
-    bool is_seek_available() { return true; }
     // require a matching `seeking_release`
     void seek(std::int64_t target_us) {
-        assert(is_seek_available());
-
         auto new_state = std::make_shared<State>();
         new_state->current_us.store(target_us);
         new_state->paused.store(state->paused.load());
@@ -142,8 +139,9 @@ class VideoState {
     void audio_should_wait(bool flag) { state->audio_should_wait.store(flag); }
     std::optional<UniqueAVFrame> recv() { return state->video_frame_queue.pop(); }
     template <typename D>
-    std::expected<UniqueAVFrame, std::cv_status>
-    recv_deadline(D&& deadline) { return state->video_frame_queue.pop_deadline(deadline); }
+    std::expected<UniqueAVFrame, std::cv_status> recv_deadline(D&& deadline) {
+        return state->video_frame_queue.pop_deadline(deadline);
+    }
     void close_queue() { state->video_frame_queue.close(); }
     bool has_all_queue_ended() {
         return state->video_frame_queue.empty() && state->video_frame_queue.is_closed() &&
@@ -221,8 +219,9 @@ class AudioState {
     }
     std::optional<UniqueAVFrame> recv() { return state->audio_frame_queue.pop(); }
     template <typename D>
-    std::expected<UniqueAVFrame, std::cv_status>
-    recv_deadline(D&& deadline) { return state->audio_frame_queue.pop_deadline(deadline); }
+    std::expected<UniqueAVFrame, std::cv_status> recv_deadline(D&& deadline) {
+        return state->audio_frame_queue.pop_deadline(deadline);
+    }
     void close_queue() { state->audio_frame_queue.close(); }
     bool should_quit() { return state->should_quit.load(); }
 };
@@ -266,16 +265,22 @@ class DecoderState {
     ~DecoderState() {
         if (state) close_connection();
     }
-    std::optional<UniqueAVPacket> send_video_packet(UniqueAVPacket packet) { return state->video_packet_queue.push(std::move(packet)); }
-    std::optional<UniqueAVPacket> send_audio_packet(UniqueAVPacket packet) { return state->audio_packet_queue.push(std::move(packet)); }
+    std::optional<UniqueAVPacket> send_video_packet(UniqueAVPacket packet) {
+        return state->video_packet_queue.push(std::move(packet));
+    }
+    std::optional<UniqueAVPacket> send_audio_packet(UniqueAVPacket packet) {
+        return state->audio_packet_queue.push(std::move(packet));
+    }
     void close_connection() {
         state->video_packet_queue.close();
         state->audio_packet_queue.close();
     }
     bool waiting_for_packet_queue(bool has_video, bool has_audio) const {
         state->packet_queue_waker.store(false);
-        if ((has_video && !state->video_packet_queue.is_closed() && state->video_packet_queue.size() < VIDEO_PACKET_QUEUE_SOFT_LIMIT) ||
-            (has_audio && !state->audio_packet_queue.is_closed() && state->audio_packet_queue.size() < AUDIO_PACKET_QUEUE_SOFT_LIMIT))
+        if ((has_video && !state->video_packet_queue.is_closed() &&
+             state->video_packet_queue.size() < VIDEO_PACKET_QUEUE_SOFT_LIMIT) ||
+            (has_audio && !state->audio_packet_queue.is_closed() &&
+             state->audio_packet_queue.size() < AUDIO_PACKET_QUEUE_SOFT_LIMIT))
             return false;
         if (!state->video_packet_queue.is_closed() || !state->audio_packet_queue.is_closed()) {
             state->packet_queue_waker.wait(false);
@@ -304,7 +309,9 @@ class SubDecoderVideoState {
         if (state) close_connection();
     }
     std::int64_t current_us() { return state->current_us.load(); }
-    std::optional<UniqueAVFrame> send(UniqueAVFrame frame) { return state->video_frame_queue.push(std::move(frame)); }
+    std::optional<UniqueAVFrame> send(UniqueAVFrame frame) {
+        return state->video_frame_queue.push(std::move(frame));
+    }
     std::optional<UniqueAVPacket> recv() {
         auto res = state->video_packet_queue.pop();
         state->packet_queue_waker.store(true);
@@ -337,7 +344,9 @@ class SubDecoderAudioState {
         if (state) close_connection();
     }
     std::int64_t current_us() { return state->current_us.load(); }
-    std::optional<UniqueAVFrame> send(UniqueAVFrame frame) { return state->audio_frame_queue.push(std::move(frame)); }
+    std::optional<UniqueAVFrame> send(UniqueAVFrame frame) {
+        return state->audio_frame_queue.push(std::move(frame));
+    }
     std::optional<UniqueAVPacket> recv() {
         auto res = state->audio_packet_queue.pop();
         state->packet_queue_waker.store(true);
