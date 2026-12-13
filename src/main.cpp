@@ -15,6 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+#include <aglea/matrix.hpp>
 #include <cmath>
 #include <cstdlib>
 #include <exception>
@@ -31,7 +32,6 @@
 
 #include "audio.hpp"
 #include "decoder.hpp"
-#include "matrix.hpp"
 #include "state.hpp"
 #include "video.hpp"
 
@@ -73,31 +73,22 @@ int main(int argc, const char* argv[]) try {
         new_state();
 
         Decoder decoder(info.path.c_str(), info.no_hwdec);
-        if (info.no_video ||
-            info.no_window) decoder.no_video();
+        if (info.no_video || info.no_window) decoder.no_video();
         if (info.no_audio) decoder.no_audio();
 
         std::unique_ptr<Audio> audio = nullptr;
 
         if (decoder.has_audio()) {
-            audio = std::make_unique<Audio>(
-                *decoder.output_audio_channels(),
-                *decoder.output_sample_rate(),
-                rt_audio_format(*decoder.output_sample_format()));
+            audio = std::make_unique<Audio>(*decoder.output_audio_channels(),
+                                            *decoder.output_sample_rate(),
+                                            rt_audio_format(*decoder.output_sample_format()));
         }
 
         if (!info.no_window && video == nullptr) {
-            if (decoder.has_video()) {
-                video = std::make_unique<Video>(
-                    decoder.fps().value(),
-                    decoder.duration_us(),
-                    "media-player: " + info.path,
-                    info.transformation);
-            } else {
-                video = std::make_unique<Video>(
-                    decoder.duration_us(),
-                    "media-player: " + info.path);
-            }
+            video = std::make_unique<Video>(
+                decoder.fps().value_or(std::numeric_limits<double>::quiet_NaN()),
+                decoder.duration_us(), "media-player: " + info.path, info.transformation,
+                decoder.has_video());
         }
 
         std::vector<std::jthread> threads;
@@ -121,9 +112,7 @@ int main(int argc, const char* argv[]) try {
     return 1;
 }
 
-void help() {
-    std::cout << USAGE << "\n";
-}
+void help() { std::cout << USAGE << "\n"; }
 
 void error(const char* msg) {
     help();

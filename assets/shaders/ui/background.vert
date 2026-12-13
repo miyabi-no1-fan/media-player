@@ -17,27 +17,16 @@
 */
 #version 450
 
-layout(location = 0) out float frag_color;
+layout(location = 0) in vec3 position;
+// layout(location = 1) in vec3 color;
+// layout(location = 2) in vec3 normal;
+layout(location = 3) in vec2 texcoord;
 
-const vec2 positions[4] = {
-    vec2(-0.98, 0.94),
-    vec2(0.98, 0.94),
-    vec2(-0.98, 0.96),
-    vec2(0.98, 0.96),
-};
-const float colors[4] = { 0, 1, 0, 1 };
+layout(set = 0, binding = 0, std140) uniform UBO { bool should_hide; };
 
-layout(set = 0, binding = 0, std140) uniform UBO {
-    float progress;
-    bool should_hide;
+layout(push_constant, std140, row_major) uniform PushConstant {
+    mat4 model_matrix;
+    mat4 normal_matrix;
 };
 
-void main() {
-    if (should_hide) {
-        gl_Position = vec4(0, 0, 0, 1);
-    } else {
-        vec2 position = positions[gl_VertexIndex];
-        gl_Position = vec4(position, 0.1, 1.0);
-        frag_color = colors[gl_VertexIndex];
-    }
-}
+void main() { gl_Position = (should_hide) ? vec4(0, 0, 0, 1) : model_matrix * vec4(position, 1.0); }
