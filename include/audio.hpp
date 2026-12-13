@@ -31,15 +31,13 @@ class Audio {
     unsigned int sample_rate;
     AudioState state;
 
-    std::variant<
-        std::vector<float>,
-        std::vector<double>,
-        std::vector<std::int8_t>,
-        std::vector<std::int16_t>,
-        std::vector<std::int32_t>>
+    std::variant<std::vector<float>, std::vector<double>, std::vector<std::int8_t>,
+                 std::vector<std::int16_t>, std::vector<std::int32_t>>
         queues;
     template <typename T>
-    std::vector<T>& queue() { return std::get<std::vector<T>>(queues); }
+    std::vector<T>& queue() {
+        return std::get<std::vector<T>>(queues);
+    }
 
    public:
     Audio(unsigned int channels, unsigned int sample_rate, RtAudioFormat sample_format);

@@ -64,10 +64,12 @@ std::jthread Decoder::launch() {
             if (av_read_frame(ictx, packet.get()) >= 0) {
                 if (video && packet->stream_index == video->stream_index) {
                     if (state.send_video_packet(std::move(packet)) != std::nullopt &&
-                        !state.is_seek() && !state.should_quit()) video = std::nullopt;
+                        !state.is_seek() && !state.should_quit())
+                        video = std::nullopt;
                 } else if (audio && packet->stream_index == audio->stream_index) {
                     if (state.send_audio_packet(std::move(packet)) != std::nullopt &&
-                        !state.is_seek() && !state.should_quit()) audio = std::nullopt;
+                        !state.is_seek() && !state.should_quit())
+                        audio = std::nullopt;
                 }
                 packet = UniqueAVPacket(av_packet_alloc());
             } else {
@@ -137,11 +139,12 @@ std::jthread Decoder::launch_video_decoder() {
 
             while (avcodec_receive_frame(video->decoder, decoded.get()) >= 0) {
                 if (!filter.graph)
-                    TRY(init_filters(filter, video.value(), time_base,
-                                     ((decoded->hw_frames_ctx) ? "hwdownload," : "") + filter_descr));
+                    TRY(init_filters(
+                        filter, video.value(), time_base,
+                        ((decoded->hw_frames_ctx) ? "hwdownload," : "") + filter_descr));
 
-                std::int64_t target_pts = av_rescale_q(state.current_us() + start_time_us(),
-                                                       AV_TIME_BASE_Q, time_base);
+                std::int64_t target_pts =
+                    av_rescale_q(state.current_us() + start_time_us(), AV_TIME_BASE_Q, time_base);
 
                 decoded->pts = decoded->best_effort_timestamp;
 
@@ -246,14 +249,15 @@ std::jthread Decoder::launch_audio_decoder() {
 
             if (!decoded) decoded = UniqueAVFrame(av_frame_alloc());
             while (avcodec_receive_frame(audio->decoder, decoded.get()) >= 0) {
-                std::int64_t target_pts = av_rescale_q(state.current_us() + start_time_us(),
-                                                       AV_TIME_BASE_Q, time_base);
+                std::int64_t target_pts =
+                    av_rescale_q(state.current_us() + start_time_us(), AV_TIME_BASE_Q, time_base);
 
                 decoded->pts = decoded->best_effort_timestamp;
 
                 if (decoded->pts >= target_pts) {
                     UniqueAVFrame out;
-                    const std::int64_t pts = decoded->pts - av_rescale_q(start_time_us(), AV_TIME_BASE_Q, time_base);
+                    const std::int64_t pts =
+                        decoded->pts - av_rescale_q(start_time_us(), AV_TIME_BASE_Q, time_base);
 
                     if (audio->swr) {
                         out.reset(av_frame_alloc());
@@ -314,7 +318,8 @@ std::jthread Decoder::launch_audio_decoder() {
         }                       \
     } while (0)
 
-int Decoder::resample_audio(const Decoder::AudioStream& audio, UniqueAVFrame& output, const UniqueAVFrame& input) {
+int Decoder::resample_audio(const Decoder::AudioStream& audio, UniqueAVFrame& output,
+                            const UniqueAVFrame& input) {
     int64_t sample_rate;
     TRY(av_opt_get_int(audio.swr, "out_sample_rate", 0, &sample_rate));
     output->sample_rate = static_cast<int>(sample_rate);
@@ -329,14 +334,12 @@ static AVPixelFormat _hw_pix_fmt;
 static AVPixelFormat get_hw_format(AVCodecContext*, const enum AVPixelFormat* pix_fmts) {
     const enum AVPixelFormat* p;
     for (p = pix_fmts; *p != AV_PIX_FMT_NONE; p++) {
-        if (*p == _hw_pix_fmt)
-            return *p;
+        if (*p == _hw_pix_fmt) return *p;
     }
 
     // fallback
     for (p = pix_fmts; *p != AV_PIX_FMT_NONE; p++) {
-        if (*p == AV_PIX_FMT_YUV420P || *p == AV_PIX_FMT_NV12)
-            return *p;
+        if (*p == AV_PIX_FMT_YUV420P || *p == AV_PIX_FMT_NV12) return *p;
     }
 
     return AV_PIX_FMT_NONE;
@@ -364,8 +367,7 @@ bool Decoder::init_hw_decoder(const AVCodec* codec, AVHWDeviceType type) {
 std::optional<Decoder::Stream> Decoder::new_stream(AVMediaType type) {
     const AVCodec* codec = nullptr;
     int index = av_find_best_stream(ictx, type, -1, -1, &codec, 0);
-    if (index < 0 || codec == nullptr)
-        return std::nullopt;
+    if (index < 0 || codec == nullptr) return std::nullopt;
 
     AVCodecContext* decoder = avcodec_alloc_context3(codec);
 
@@ -377,7 +379,8 @@ std::optional<Decoder::Stream> Decoder::new_stream(AVMediaType type) {
     if (type == AVMEDIA_TYPE_VIDEO) {
         if (!hw_device_ctx && hardware_accel_feature) {
             AVHWDeviceType hw_dev_type = AV_HWDEVICE_TYPE_NONE;
-            while ((hw_dev_type = av_hwdevice_iterate_types(hw_dev_type)) != AV_HWDEVICE_TYPE_NONE) {
+            while ((hw_dev_type = av_hwdevice_iterate_types(hw_dev_type)) !=
+                   AV_HWDEVICE_TYPE_NONE) {
                 if (init_hw_decoder(codec, hw_dev_type)) {
                     break;
                 }
@@ -437,10 +440,8 @@ void Decoder::init_filter_descr(const std::string path) {
     }
 }
 
-int Decoder::init_filters(Decoder::Filter& filter,
-                          const Decoder::VideoStream& video,
-                          AVRational time_base,
-                          const std::string& filter_descr) {
+int Decoder::init_filters(Decoder::Filter& filter, const Decoder::VideoStream& video,
+                          AVRational time_base, const std::string& filter_descr) {
     int ret = 0;
     const AVFilter* buffersrc = avfilter_get_by_name("buffer");
     const AVFilter* buffersink = avfilter_get_by_name("buffersink");
@@ -542,11 +543,11 @@ int Decoder::init_filters(Decoder::Filter& filter,
     inputs->pad_idx = 0;
     inputs->next = NULL;
 
-    if ((ret = avfilter_graph_parse_ptr(filter.graph, filter_descr.c_str(), &inputs, &outputs, NULL)) < 0)
+    if ((ret = avfilter_graph_parse_ptr(filter.graph, filter_descr.c_str(), &inputs, &outputs,
+                                        NULL)) < 0)
         goto end;
 
-    if ((ret = avfilter_graph_config(filter.graph, NULL)) < 0)
-        goto end;
+    if ((ret = avfilter_graph_config(filter.graph, NULL)) < 0) goto end;
 
 end:
     if (par) av_buffer_unref(&par->hw_frames_ctx);
