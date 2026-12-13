@@ -135,7 +135,7 @@ bool Video::render() {
         renderer.begin_frame();
         renderer.begin_render_pass();
         ui_render_system.render(renderer, progress, controller.should_hide_ui());
-        video_render_system.render(renderer, decoded, transformation);
+        if (has_video) video_render_system.render(renderer, decoded, transformation);
         renderer.end_render_pass();
         renderer.end_frame();
     }
