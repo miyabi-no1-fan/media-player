@@ -56,11 +56,12 @@ VideoRenderSystem::VideoRenderSystem(const aglea::Device* device,
 
 void VideoRenderSystem::render(aglea::Renderer& renderer, const UniqueAVFrame& frame,
                                const aglea::mat2& transformation) {
+    current_ubo.transformation = transformation;
     auto frame_index = renderer.current_frame_index();
 
     if (frame) {
-        set.write(frame_index, Set::Ubo(transformation, frame->color_range == AVCOL_RANGE_JPEG,
-                                        frame->colorspace == AVCOL_SPC_BT709));
+        current_ubo.is_color_range_jpeg = frame->color_range == AVCOL_RANGE_JPEG;
+        current_ubo.is_color_space_bt709 = frame->colorspace == AVCOL_SPC_BT709;
 
         if (static_cast<std::uint32_t>(frame->width) != width ||
             static_cast<std::uint32_t>(frame->height) != height) {
@@ -77,6 +78,8 @@ void VideoRenderSystem::render(aglea::Renderer& renderer, const UniqueAVFrame& f
         create_textures_images(frame_index);
     }
     write_staging_buffer_to_texture_image(frame_index);
+
+    set.write(frame_index, current_ubo);
 
     renderer.letterbox(get_transformed_aspect_ratio(transformation));
 

@@ -64,6 +64,7 @@ class VideoRenderSystem {
 
     // staging_buffer[plane]
     std::array<aglea::Buffer, 3> staging_buffer;
+    Set::Ubo current_ubo;
 
     std::uint32_t width = 1;
     std::uint32_t height = 1;
