@@ -130,9 +130,11 @@ void VideoRenderSystem::write_frame_to_staging_buffer(const UniqueAVFrame& frame
     } else {
         throw std::runtime_error("Unknown pixel format.");
     }
+    valid = {};
 }
 
 void VideoRenderSystem::write_staging_buffer_to_texture_image(std::uint32_t frame_index) {
+    if (valid.at(frame_index)) return;
     device->single_time_commands([&](const vk::UniqueCommandBuffer& cmd) {
         for (std::size_t i = 0; i < 3; i++) {
             const auto& image = texture.get_image(frame_index, i);
@@ -165,6 +167,7 @@ void VideoRenderSystem::write_staging_buffer_to_texture_image(std::uint32_t fram
                                  vk::PipelineStageFlagBits::eBottomOfPipe, {}, {}, {}, image_after);
         }
     });
+    valid.at(frame_index) = true;
 }
 
 void VideoRenderSystem::create_textures(const aglea::DescriptorPool& descriptor_pool) {
@@ -186,6 +189,7 @@ void VideoRenderSystem::create_textures_images(std::uint32_t frame_index) {
           { 2,
             aglea::Texture::CreateImageInfo(vk::ImageType::e2D, vk::Format::eR8Unorm, get_extent(2))
                 .add_usage_flags(vk::ImageUsageFlagBits::eTransferDst) } });
+    valid.at(frame_index) = false;
 }
 
 vk::Extent3D VideoRenderSystem::get_extent(int plane) const {

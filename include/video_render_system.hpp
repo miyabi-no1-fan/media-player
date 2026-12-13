@@ -69,6 +69,10 @@ class VideoRenderSystem {
     std::uint32_t width = 1;
     std::uint32_t height = 1;
 
+    // flag if this frame_index is already valid and doesn't need update
+    // for textures images
+    std::array<bool, aglea::SwapChain::MAX_FRAMES_IN_FLIGHT> valid = {};
+
    public:
     VideoRenderSystem(const aglea::Device* device, const vk::UniqueRenderPass& render_pass,
                       const aglea::DescriptorPool& descriptor_pool);
