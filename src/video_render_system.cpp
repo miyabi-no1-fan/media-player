@@ -44,7 +44,7 @@ static inline constexpr C div_ceil(const A& a, const B& b) {
 
 VideoRenderSystem::VideoRenderSystem(const aglea::Device* device,
                                      const vk::UniqueRenderPass& render_pass,
-                                     const aglea::DescriptorPool& descriptor_pool)
+                                     aglea::DescriptorPool& descriptor_pool)
     : device(device), set(*device, descriptor_pool) {
     create_objects();
     create_textures(descriptor_pool);
@@ -170,7 +170,7 @@ void VideoRenderSystem::write_staging_buffer_to_texture_image(std::uint32_t fram
     valid.at(frame_index) = true;
 }
 
-void VideoRenderSystem::create_textures(const aglea::DescriptorPool& descriptor_pool) {
+void VideoRenderSystem::create_textures(aglea::DescriptorPool& descriptor_pool) {
     texture = aglea::Texture(*device, descriptor_pool,
                              { { 0, vk::ShaderStageFlagBits::eFragment },
                                { 1, vk::ShaderStageFlagBits::eFragment },
@@ -254,7 +254,7 @@ void VideoRenderSystem::create_objects() {
 
 void VideoRenderSystem::create_render_system(const vk::UniqueRenderPass& render_pass) {
     render_system = aglea::RenderSystem(
-        *device, { *set.get_descriptor_set_layout(), *texture.get_descriptor_set_layout() },
+        *device, { set.get_descriptor_set_layout(), texture.get_descriptor_set_layout() },
         render_pass, assets::shaders::video_vert(), assets::shaders::video_frag());
 }
 
@@ -278,8 +278,7 @@ void VideoRenderSystem::create_staging_buffers() {
     }
 }
 
-VideoRenderSystem::Set::Set(const aglea::Device& device,
-                            const aglea::DescriptorPool& descriptor_pool) {
+VideoRenderSystem::Set::Set(const aglea::Device& device, aglea::DescriptorPool& descriptor_pool) {
     for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++) {
         ubo_buffer.at(i) = aglea::Buffer(
             device, sizeof(Ubo), 1, vk::BufferUsageFlagBits::eUniformBuffer,
@@ -293,15 +292,20 @@ VideoRenderSystem::Set::Set(const aglea::Device& device,
                                              vk::ShaderStageFlagBits::eAllGraphics)
                                 .build(device);
 
-    for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++) {
-        descriptor_set.at(i) = aglea::DescriptorWriter()
-                                   .write_buffer(0, ubo_buffer.at(i).descriptor_info())
-                                   .build(device, descriptor_pool, descriptor_set_layout);
+    {
+        auto sets = descriptor_pool.allocate_descriptor_sets(
+            std::vector(aglea::SwapChain::MAX_FRAMES_IN_FLIGHT, descriptor_set_layout.get()));
+        for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++) {
+            descriptor_set.at(i) = std::move(sets.at(i));
+            aglea::DescriptorWriter()
+                .write_buffer(0, ubo_buffer.at(i).descriptor_info())
+                .overwrite(device, descriptor_set.at(i), descriptor_set_layout);
+        }
     }
 }
 
-const vk::UniqueDescriptorSetLayout& VideoRenderSystem::Set::get_descriptor_set_layout() const {
-    return descriptor_set_layout.get_descriptor_set_layout();
+vk::DescriptorSetLayout VideoRenderSystem::Set::get_descriptor_set_layout() const noexcept {
+    return descriptor_set_layout.get();
 }
 
 const vk::UniqueDescriptorSet& VideoRenderSystem::Set::get_descriptor_set(

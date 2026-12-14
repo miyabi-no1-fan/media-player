@@ -25,12 +25,13 @@
 #include <aglea/swap_chain.hpp>
 #include <cstddef>
 #include <utility>
+#include <vector>
 #include <vulkan/vulkan.hpp>
 
 #include "assets.hpp"
 
 UiRenderSystem::UiRenderSystem(const aglea::Device& device, const vk::UniqueRenderPass& render_pass,
-                               const aglea::DescriptorPool& descriptor_pool)
+                               aglea::DescriptorPool& descriptor_pool)
     : progress_bar(device, render_pass, descriptor_pool),
       background(device, render_pass, descriptor_pool) {}
 
@@ -74,7 +75,7 @@ void UiRenderSystem::Background::render(aglea::Renderer& renderer, bool should_h
 
 UiRenderSystem::ProgressBar::ProgressBar(const aglea::Device& device,
                                          const vk::UniqueRenderPass& render_pass,
-                                         const aglea::DescriptorPool& descriptor_pool) {
+                                         aglea::DescriptorPool& descriptor_pool) {
     for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++) {
         ubo_buffer.at(i) = aglea::Buffer(
             device, sizeof(Ubo), 1, vk::BufferUsageFlagBits::eUniformBuffer,
@@ -88,15 +89,20 @@ UiRenderSystem::ProgressBar::ProgressBar(const aglea::Device& device,
                                              vk::ShaderStageFlagBits::eAllGraphics)
                                 .build(device);
 
-    for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++) {
-        descriptor_set.at(i) = aglea::DescriptorWriter()
-                                   .write_buffer(0, ubo_buffer.at(i).descriptor_info())
-                                   .build(device, descriptor_pool, descriptor_set_layout);
+    {
+        auto sets = descriptor_pool.allocate_descriptor_sets(
+            std::vector(aglea::SwapChain::MAX_FRAMES_IN_FLIGHT, descriptor_set_layout.get()));
+        for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++) {
+            descriptor_set.at(i) = std::move(sets.at(i));
+            aglea::DescriptorWriter()
+                .write_buffer(0, ubo_buffer.at(i).descriptor_info())
+                .overwrite(device, descriptor_set.at(i), descriptor_set_layout);
+        }
     }
 
-    render_system = aglea::RenderSystem(
-        device, { *descriptor_set_layout.get_descriptor_set_layout() }, render_pass,
-        assets::shaders::ui::progress_bar_vert(), assets::shaders::ui::progress_bar_frag());
+    render_system = aglea::RenderSystem(device, { descriptor_set_layout.get() }, render_pass,
+                                        assets::shaders::ui::progress_bar_vert(),
+                                        assets::shaders::ui::progress_bar_frag());
 
     auto obj = aglea::Object::create_object();
     obj.model = assets::models::unit_square(device);
@@ -108,7 +114,7 @@ UiRenderSystem::ProgressBar::ProgressBar(const aglea::Device& device,
 
 UiRenderSystem::Background::Background(const aglea::Device& device,
                                        const vk::UniqueRenderPass& render_pass,
-                                       const aglea::DescriptorPool& descriptor_pool) {
+                                       aglea::DescriptorPool& descriptor_pool) {
     for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++) {
         ubo_buffer.at(i) = aglea::Buffer(
             device, sizeof(Ubo), 1, vk::BufferUsageFlagBits::eUniformBuffer,
@@ -122,15 +128,20 @@ UiRenderSystem::Background::Background(const aglea::Device& device,
                                              vk::ShaderStageFlagBits::eAllGraphics)
                                 .build(device);
 
-    for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++) {
-        descriptor_set.at(i) = aglea::DescriptorWriter()
-                                   .write_buffer(0, ubo_buffer.at(i).descriptor_info())
-                                   .build(device, descriptor_pool, descriptor_set_layout);
+    {
+        auto sets = descriptor_pool.allocate_descriptor_sets(
+            std::vector(aglea::SwapChain::MAX_FRAMES_IN_FLIGHT, descriptor_set_layout.get()));
+        for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++) {
+            descriptor_set.at(i) = std::move(sets.at(i));
+            aglea::DescriptorWriter()
+                .write_buffer(0, ubo_buffer.at(i).descriptor_info())
+                .overwrite(device, descriptor_set.at(i), descriptor_set_layout);
+        }
     }
 
-    render_system = aglea::RenderSystem(
-        device, { *descriptor_set_layout.get_descriptor_set_layout() }, render_pass,
-        assets::shaders::ui::background_vert(), assets::shaders::ui::background_frag());
+    render_system = aglea::RenderSystem(device, { descriptor_set_layout.get() }, render_pass,
+                                        assets::shaders::ui::background_vert(),
+                                        assets::shaders::ui::background_frag());
 
     auto obj = aglea::Object::create_object();
     obj.model = assets::models::unit_square(device);

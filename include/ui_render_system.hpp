@@ -45,7 +45,7 @@ class UiRenderSystem {
 
        public:
         ProgressBar(const aglea::Device& device, const vk::UniqueRenderPass& render_pass,
-                    const aglea::DescriptorPool& descriptor_pool);
+                    aglea::DescriptorPool& descriptor_pool);
         void render(aglea::Renderer& renderer, float progress, bool should_hide);
     } progress_bar;
 
@@ -64,7 +64,7 @@ class UiRenderSystem {
 
        public:
         Background(const aglea::Device& device, const vk::UniqueRenderPass& render_pass,
-                   const aglea::DescriptorPool& descriptor_pool);
+                   aglea::DescriptorPool& descriptor_pool);
         void render(aglea::Renderer& renderer, bool should_hide);
     } background;
 
@@ -73,7 +73,7 @@ class UiRenderSystem {
 
    public:
     UiRenderSystem(const aglea::Device& device, const vk::UniqueRenderPass& render_pass,
-                   const aglea::DescriptorPool& descriptor_pool);
+                   aglea::DescriptorPool& descriptor_pool);
 
     // after begin render pass
     void render(aglea::Renderer& renderer, float progress, bool should_hide);

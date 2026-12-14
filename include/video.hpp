@@ -66,7 +66,7 @@ class Video {
                                              aglea::SwapChain::MAX_FRAMES_IN_FLIGHT * 3)
                               .add_pool_size(vk::DescriptorType::eCombinedImageSampler,
                                              aglea::SwapChain::MAX_FRAMES_IN_FLIGHT * 3)
-                              .build(device)),
+                              .build(&device)),
           video_render_system(&device, renderer.render_pass(), descriptor_pool),
           ui_render_system(device, renderer.render_pass(), descriptor_pool),
           controller(window, state, [this](auto v) { seek(v); }, duration_us) {}

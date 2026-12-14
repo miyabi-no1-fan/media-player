@@ -56,8 +56,8 @@ class VideoRenderSystem {
                   is_color_space_bt709(is_color_space_bt709) {}
         };
 
-        Set(const aglea::Device& device, const aglea::DescriptorPool& descriptor_pool);
-        const vk::UniqueDescriptorSetLayout& get_descriptor_set_layout() const;
+        Set(const aglea::Device& device, aglea::DescriptorPool& descriptor_pool);
+        vk::DescriptorSetLayout get_descriptor_set_layout() const noexcept;
         const vk::UniqueDescriptorSet& get_descriptor_set(std::uint32_t frame_index) const;
         void write(std::uint32_t frame_index, const Ubo& v);
     } set;
@@ -75,7 +75,7 @@ class VideoRenderSystem {
 
    public:
     VideoRenderSystem(const aglea::Device* device, const vk::UniqueRenderPass& render_pass,
-                      const aglea::DescriptorPool& descriptor_pool);
+                      aglea::DescriptorPool& descriptor_pool);
 
     // after begin render pass
     void render(aglea::Renderer& renderer, const UniqueAVFrame& frame,
@@ -83,7 +83,7 @@ class VideoRenderSystem {
 
    private:
     void create_objects();
-    void create_textures(const aglea::DescriptorPool& descriptor_pool);
+    void create_textures(aglea::DescriptorPool& descriptor_pool);
     void create_render_system(const vk::UniqueRenderPass& render_pass);
     void create_staging_buffers();
 
