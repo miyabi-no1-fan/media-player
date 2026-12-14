@@ -55,7 +55,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE rtaudio)
 # Link aglea
 FetchContent_Declare(aglea
     GIT_REPOSITORY https://github.com/miyabi-no1-fan/aglea.git
-    GIT_TAG release
+    GIT_TAG main
     GIT_PROGRESS TRUE
 )
 FetchContent_MakeAvailable(aglea)
