@@ -42,7 +42,7 @@ class VideoRenderSystem {
     class Set {
         std::array<aglea::Buffer, aglea::SwapChain::MAX_FRAMES_IN_FLIGHT> ubo_buffer;
         aglea::DescriptorSetLayout descriptor_set_layout;
-        std::array<vk::UniqueDescriptorSet, aglea::SwapChain::MAX_FRAMES_IN_FLIGHT> descriptor_set;
+        std::array<vk::DescriptorSet, aglea::SwapChain::MAX_FRAMES_IN_FLIGHT> descriptor_set;
 
        public:
         struct Ubo {
@@ -58,7 +58,7 @@ class VideoRenderSystem {
 
         Set(const aglea::Device& device, aglea::DescriptorPool& descriptor_pool);
         vk::DescriptorSetLayout get_descriptor_set_layout() const noexcept;
-        const vk::UniqueDescriptorSet& get_descriptor_set(std::uint32_t frame_index) const;
+        const vk::DescriptorSet& get_descriptor_set(std::uint32_t frame_index) const;
         void write(std::uint32_t frame_index, const Ubo& v);
     } set;
 

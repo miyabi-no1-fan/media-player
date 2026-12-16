@@ -46,7 +46,7 @@ void UiRenderSystem::render(aglea::Renderer& renderer, float progress, bool shou
 void UiRenderSystem::ProgressBar::render(aglea::Renderer& renderer, float progress,
                                          bool should_hide) {
     aglea::FrameInfo frame{
-        { *descriptor_set.at(renderer.current_frame_index()) },
+        { descriptor_set.at(renderer.current_frame_index()) },
         renderer.current_command_buffer(),
         objects,
         renderer.current_frame_index(),
@@ -61,7 +61,7 @@ void UiRenderSystem::ProgressBar::render(aglea::Renderer& renderer, float progre
 
 void UiRenderSystem::Background::render(aglea::Renderer& renderer, bool should_hide) {
     aglea::FrameInfo frame{
-        { *descriptor_set.at(renderer.current_frame_index()) },
+        { descriptor_set.at(renderer.current_frame_index()) },
         renderer.current_command_buffer(),
         objects,
         renderer.current_frame_index(),
@@ -96,7 +96,7 @@ UiRenderSystem::ProgressBar::ProgressBar(const aglea::Device& device,
             descriptor_set.at(i) = std::move(sets.at(i));
             aglea::DescriptorWriter()
                 .write_buffer(0, ubo_buffer.at(i).descriptor_info())
-                .overwrite(device, descriptor_set.at(i), descriptor_set_layout);
+                .overwrite(device, descriptor_set_layout, descriptor_set.at(i));
         }
     }
 
@@ -135,7 +135,7 @@ UiRenderSystem::Background::Background(const aglea::Device& device,
             descriptor_set.at(i) = std::move(sets.at(i));
             aglea::DescriptorWriter()
                 .write_buffer(0, ubo_buffer.at(i).descriptor_info())
-                .overwrite(device, descriptor_set.at(i), descriptor_set_layout);
+                .overwrite(device, descriptor_set_layout, descriptor_set.at(i));
         }
     }
 

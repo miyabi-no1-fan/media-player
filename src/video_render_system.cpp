@@ -84,7 +84,7 @@ void VideoRenderSystem::render(aglea::Renderer& renderer, const UniqueAVFrame& f
     renderer.letterbox(get_transformed_aspect_ratio(transformation));
 
     render_system.render(aglea::FrameInfo{
-        { *set.get_descriptor_set(frame_index), *texture.get_descriptor_set(frame_index) },
+        { set.get_descriptor_set(frame_index), texture.get_descriptor_set(frame_index) },
         renderer.current_command_buffer(),
         objects,
         frame_index,
@@ -299,7 +299,7 @@ VideoRenderSystem::Set::Set(const aglea::Device& device, aglea::DescriptorPool& 
             descriptor_set.at(i) = std::move(sets.at(i));
             aglea::DescriptorWriter()
                 .write_buffer(0, ubo_buffer.at(i).descriptor_info())
-                .overwrite(device, descriptor_set.at(i), descriptor_set_layout);
+                .overwrite(device, descriptor_set_layout, descriptor_set.at(i));
         }
     }
 }
@@ -308,7 +308,7 @@ vk::DescriptorSetLayout VideoRenderSystem::Set::get_descriptor_set_layout() cons
     return descriptor_set_layout.get();
 }
 
-const vk::UniqueDescriptorSet& VideoRenderSystem::Set::get_descriptor_set(
+const vk::DescriptorSet& VideoRenderSystem::Set::get_descriptor_set(
     std::uint32_t frame_index) const {
     return descriptor_set.at(frame_index);
 }

@@ -32,7 +32,7 @@ class UiRenderSystem {
     class ProgressBar {
         std::array<aglea::Buffer, aglea::SwapChain::MAX_FRAMES_IN_FLIGHT> ubo_buffer;
         aglea::DescriptorSetLayout descriptor_set_layout;
-        std::array<vk::UniqueDescriptorSet, aglea::SwapChain::MAX_FRAMES_IN_FLIGHT> descriptor_set;
+        std::array<vk::DescriptorSet, aglea::SwapChain::MAX_FRAMES_IN_FLIGHT> descriptor_set;
         aglea::RenderSystem render_system;
 
         aglea::Object::Map objects;
@@ -52,7 +52,7 @@ class UiRenderSystem {
     class Background {
         std::array<aglea::Buffer, aglea::SwapChain::MAX_FRAMES_IN_FLIGHT> ubo_buffer;
         aglea::DescriptorSetLayout descriptor_set_layout;
-        std::array<vk::UniqueDescriptorSet, aglea::SwapChain::MAX_FRAMES_IN_FLIGHT> descriptor_set;
+        std::array<vk::DescriptorSet, aglea::SwapChain::MAX_FRAMES_IN_FLIGHT> descriptor_set;
         aglea::RenderSystem render_system;
 
         aglea::Object::Map objects;
