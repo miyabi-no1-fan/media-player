@@ -19,7 +19,6 @@
 
 #include <aglea/buffer.hpp>
 #include <aglea/descriptors.hpp>
-#include <aglea/frame_info.hpp>
 #include <aglea/object.hpp>
 #include <aglea/render_system.hpp>
 #include <aglea/swap_chain.hpp>
@@ -45,37 +44,30 @@ void UiRenderSystem::render(aglea::Renderer& renderer, float progress, bool shou
 
 void UiRenderSystem::ProgressBar::render(aglea::Renderer& renderer, float progress,
                                          bool should_hide) {
-    aglea::FrameInfo frame{
-        { descriptor_set.at(renderer.current_frame_index()) },
-        renderer.current_command_buffer(),
-        objects,
-        renderer.current_frame_index(),
-    };
+    const auto& cmd = renderer.current_command_buffer();
+    const auto fi = renderer.current_frame_index();
 
-    auto ubo = static_cast<Ubo*>(ubo_buffer.at(frame.index).get_mapped_memory());
+    auto ubo = static_cast<Ubo*>(ubo_buffer.at(fi).get_mapped_memory());
     ubo->progress = progress;
     ubo->should_hide = should_hide;
 
-    render_system.render(frame);
+    render_system.render(cmd, { descriptor_set.at(fi) }, { &progress_bar_object });
 }
 
 void UiRenderSystem::Background::render(aglea::Renderer& renderer, bool should_hide) {
-    aglea::FrameInfo frame{
-        { descriptor_set.at(renderer.current_frame_index()) },
-        renderer.current_command_buffer(),
-        objects,
-        renderer.current_frame_index(),
-    };
+    const auto& cmd = renderer.current_command_buffer();
+    const auto fi = renderer.current_frame_index();
 
-    auto ubo = static_cast<Ubo*>(ubo_buffer.at(frame.index).get_mapped_memory());
+    auto ubo = static_cast<Ubo*>(ubo_buffer.at(fi).get_mapped_memory());
     ubo->should_hide = should_hide;
 
-    render_system.render(frame);
+    render_system.render(cmd, { descriptor_set.at(fi) }, { &background_object });
 }
 
 UiRenderSystem::ProgressBar::ProgressBar(const aglea::Device& device,
                                          const vk::UniqueRenderPass& render_pass,
-                                         aglea::DescriptorPool& descriptor_pool) {
+                                         aglea::DescriptorPool& descriptor_pool)
+    : progress_bar_object(aglea::Object::create_object()) {
     for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++) {
         ubo_buffer.at(i) = aglea::Buffer(
             device, sizeof(Ubo), 1, vk::BufferUsageFlagBits::eUniformBuffer,
@@ -104,17 +96,15 @@ UiRenderSystem::ProgressBar::ProgressBar(const aglea::Device& device,
                                         assets::shaders::ui::progress_bar_vert(),
                                         assets::shaders::ui::progress_bar_frag());
 
-    auto obj = aglea::Object::create_object();
-    obj.model = assets::models::unit_square(device);
-    obj.scalar = { 0.98, 0.01, 0.0 };
-    obj.translation = { 0.0, 0.95, 0.1 };
-    progress_bar_object_id = obj.get_id();
-    objects.insert_or_assign(progress_bar_object_id, std::move(obj));
+    progress_bar_object.model = assets::models::unit_square(device);
+    progress_bar_object.scalar = { 0.98, 0.01, 0.0 };
+    progress_bar_object.translation = { 0.0, 0.95, 0.1 };
 }
 
 UiRenderSystem::Background::Background(const aglea::Device& device,
                                        const vk::UniqueRenderPass& render_pass,
-                                       aglea::DescriptorPool& descriptor_pool) {
+                                       aglea::DescriptorPool& descriptor_pool)
+    : background_object(aglea::Object::create_object()) {
     for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++) {
         ubo_buffer.at(i) = aglea::Buffer(
             device, sizeof(Ubo), 1, vk::BufferUsageFlagBits::eUniformBuffer,
@@ -143,10 +133,7 @@ UiRenderSystem::Background::Background(const aglea::Device& device,
                                         assets::shaders::ui::background_vert(),
                                         assets::shaders::ui::background_frag());
 
-    auto obj = aglea::Object::create_object();
-    obj.model = assets::models::unit_square(device);
-    obj.scalar = { 1.0, 0.05, 0.0 };
-    obj.translation = { 0.0, 0.95, 0.2 };
-    background_object_id = obj.get_id();
-    objects.insert_or_assign(background_object_id, std::move(obj));
+    background_object.model = assets::models::unit_square(device);
+    background_object.scalar = { 1.0, 0.05, 0.0 };
+    background_object.translation = { 0.0, 0.95, 0.2 };
 }

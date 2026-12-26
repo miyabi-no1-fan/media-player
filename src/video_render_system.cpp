@@ -20,7 +20,6 @@
 #include <aglea/buffer.hpp>
 #include <aglea/descriptors.hpp>
 #include <aglea/device.hpp>
-#include <aglea/frame_info.hpp>
 #include <aglea/matrix.hpp>
 #include <aglea/object.hpp>
 #include <aglea/render_system.hpp>
@@ -45,7 +44,7 @@ static inline constexpr C div_ceil(const A& a, const B& b) {
 VideoRenderSystem::VideoRenderSystem(const aglea::Device* device,
                                      const vk::UniqueRenderPass& render_pass,
                                      aglea::DescriptorPool& descriptor_pool)
-    : device(device), set(*device, descriptor_pool) {
+    : device(device), video_object(aglea::Object::create_object()), set(*device, descriptor_pool) {
     create_objects();
     create_textures(descriptor_pool);
     for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++)
@@ -83,12 +82,10 @@ void VideoRenderSystem::render(aglea::Renderer& renderer, const UniqueAVFrame& f
 
     renderer.letterbox(get_transformed_aspect_ratio(transformation));
 
-    render_system.render(aglea::FrameInfo{
-        { set.get_descriptor_set(frame_index), texture.get_descriptor_set(frame_index) },
+    render_system.render(
         renderer.current_command_buffer(),
-        objects,
-        frame_index,
-    });
+        { set.get_descriptor_set(frame_index), texture.get_descriptor_set(frame_index) },
+        { &video_object });
 }
 
 void VideoRenderSystem::write_frame_to_staging_buffer(const UniqueAVFrame& frame) {
@@ -244,12 +241,9 @@ float VideoRenderSystem::get_transformed_aspect_ratio(const aglea::mat2& A) cons
 }
 
 void VideoRenderSystem::create_objects() {
-    auto obj = aglea::Object::create_object();
-    obj.model = assets::models::unit_square(*device);
-    obj.scalar = { 1.0, 1.0, 0.0 };
-    obj.translation = { 0.0, 0.0, 0.9 };
-    video_object_id = obj.get_id();
-    objects.insert_or_assign(video_object_id, std::move(obj));
+    video_object.model = assets::models::unit_square(*device);
+    video_object.scalar = { 1.0, 1.0, 0.0 };
+    video_object.translation = { 0.0, 0.0, 0.9 };
 }
 
 void VideoRenderSystem::create_render_system(const vk::UniqueRenderPass& render_pass) {

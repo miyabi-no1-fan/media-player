@@ -35,8 +35,7 @@ class UiRenderSystem {
         std::array<vk::DescriptorSet, aglea::SwapChain::MAX_FRAMES_IN_FLIGHT> descriptor_set;
         aglea::RenderSystem render_system;
 
-        aglea::Object::Map objects;
-        aglea::Object::Id progress_bar_object_id;
+        aglea::Object progress_bar_object;
 
         struct Ubo {
             float progress;
@@ -55,8 +54,7 @@ class UiRenderSystem {
         std::array<vk::DescriptorSet, aglea::SwapChain::MAX_FRAMES_IN_FLIGHT> descriptor_set;
         aglea::RenderSystem render_system;
 
-        aglea::Object::Map objects;
-        aglea::Object::Id background_object_id;
+        aglea::Object background_object;
 
         struct Ubo {
             std::uint32_t should_hide;

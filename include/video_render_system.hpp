@@ -36,8 +36,7 @@ class VideoRenderSystem {
     const aglea::Device* device = nullptr;  // static lifetime
     aglea::RenderSystem render_system;
     aglea::Texture texture;
-    aglea::Object::Map objects;
-    aglea::Object::Id video_object_id;
+    aglea::Object video_object;
 
     class Set {
         std::array<aglea::Buffer, aglea::SwapChain::MAX_FRAMES_IN_FLIGHT> ubo_buffer;
