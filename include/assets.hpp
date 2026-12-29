@@ -21,26 +21,25 @@
 #include <memory>
 #include <span>
 
-namespace assets {
+class Assets {
+    /** LOADED MODELS */
+    std::shared_ptr<aglea::Model> unit_square_model;
 
-class AssetsContext {
    public:
-    ~AssetsContext();
+    Assets() = default;
+    Assets(const Assets&) = default;
+    Assets& operator=(const Assets&) = default;
+    Assets(Assets&&) noexcept = default;
+    Assets& operator=(Assets&&) noexcept = default;
+
+    /** SHADERS */
+    std::span<const char> get_video_vertex_shader();
+    std::span<const char> get_video_fragment_shader();
+    std::span<const char> get_ui_background_vertex_shader();
+    std::span<const char> get_ui_background_fragment_shader();
+    std::span<const char> get_ui_progress_bar_vertex_shader();
+    std::span<const char> get_ui_progress_bar_fragment_shader();
+
+    /** MODELS */
+    std::shared_ptr<aglea::Model> get_unit_square_model(const aglea::Device& device);
 };
-
-namespace shaders {
-std::span<const char> video_frag();
-std::span<const char> video_vert();
-namespace ui {
-std::span<const char> background_frag();
-std::span<const char> background_vert();
-std::span<const char> progress_bar_frag();
-std::span<const char> progress_bar_vert();
-}  // namespace ui
-}  // namespace shaders
-
-namespace models {
-std::shared_ptr<aglea::Model> unit_square(const aglea::Device& device);
-}  // namespace models
-
-}  // namespace assets

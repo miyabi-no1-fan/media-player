@@ -30,9 +30,9 @@
 #include "assets.hpp"
 
 UiRenderSystem::UiRenderSystem(const aglea::Device& device, const vk::UniqueRenderPass& render_pass,
-                               aglea::DescriptorPool& descriptor_pool)
-    : progress_bar(device, render_pass, descriptor_pool),
-      background(device, render_pass, descriptor_pool) {}
+                               aglea::DescriptorPool& descriptor_pool, Assets& assets)
+    : progress_bar(device, render_pass, descriptor_pool, assets),
+      background(device, render_pass, descriptor_pool, assets) {}
 
 void UiRenderSystem::render(aglea::Renderer& renderer, float progress, bool should_hide) {
     this->progress = progress;
@@ -66,7 +66,7 @@ void UiRenderSystem::Background::render(aglea::Renderer& renderer, bool should_h
 
 UiRenderSystem::ProgressBar::ProgressBar(const aglea::Device& device,
                                          const vk::UniqueRenderPass& render_pass,
-                                         aglea::DescriptorPool& descriptor_pool)
+                                         aglea::DescriptorPool& descriptor_pool, Assets& assets)
     : progress_bar_object(aglea::Object::create_object()) {
     for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++) {
         ubo_buffer.at(i) = aglea::Buffer(
@@ -93,17 +93,17 @@ UiRenderSystem::ProgressBar::ProgressBar(const aglea::Device& device,
     }
 
     render_system = aglea::RenderSystem(device, { descriptor_set_layout.get() }, render_pass,
-                                        assets::shaders::ui::progress_bar_vert(),
-                                        assets::shaders::ui::progress_bar_frag());
+                                        assets.get_ui_progress_bar_vertex_shader(),
+                                        assets.get_ui_progress_bar_fragment_shader());
 
-    progress_bar_object.model = assets::models::unit_square(device);
+    progress_bar_object.model = assets.get_unit_square_model(device);
     progress_bar_object.scalar = { 0.98, 0.01, 0.0 };
     progress_bar_object.translation = { 0.0, 0.95, 0.1 };
 }
 
 UiRenderSystem::Background::Background(const aglea::Device& device,
                                        const vk::UniqueRenderPass& render_pass,
-                                       aglea::DescriptorPool& descriptor_pool)
+                                       aglea::DescriptorPool& descriptor_pool, Assets& assets)
     : background_object(aglea::Object::create_object()) {
     for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++) {
         ubo_buffer.at(i) = aglea::Buffer(
@@ -130,10 +130,10 @@ UiRenderSystem::Background::Background(const aglea::Device& device,
     }
 
     render_system = aglea::RenderSystem(device, { descriptor_set_layout.get() }, render_pass,
-                                        assets::shaders::ui::background_vert(),
-                                        assets::shaders::ui::background_frag());
+                                        assets.get_ui_background_vertex_shader(),
+                                        assets.get_ui_background_fragment_shader());
 
-    background_object.model = assets::models::unit_square(device);
+    background_object.model = assets.get_unit_square_model(device);
     background_object.scalar = { 1.0, 0.05, 0.0 };
     background_object.translation = { 0.0, 0.95, 0.2 };
 }

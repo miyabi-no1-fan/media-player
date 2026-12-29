@@ -43,13 +43,13 @@ static inline constexpr C div_ceil(const A& a, const B& b) {
 
 VideoRenderSystem::VideoRenderSystem(const aglea::Device* device,
                                      const vk::UniqueRenderPass& render_pass,
-                                     aglea::DescriptorPool& descriptor_pool)
+                                     aglea::DescriptorPool& descriptor_pool, Assets& assets)
     : device(device), video_object(aglea::Object::create_object()), set(*device, descriptor_pool) {
-    create_objects();
+    create_objects(assets);
     create_textures(descriptor_pool);
     for (std::size_t i = 0; i < aglea::SwapChain::MAX_FRAMES_IN_FLIGHT; i++)
         create_textures_images(i);
-    create_render_system(render_pass);
+    create_render_system(render_pass, assets);
     create_staging_buffers();
 }
 
@@ -240,16 +240,17 @@ float VideoRenderSystem::get_transformed_aspect_ratio(const aglea::mat2& A) cons
     return static_cast<float>(box_width) / static_cast<float>(box_height);
 }
 
-void VideoRenderSystem::create_objects() {
-    video_object.model = assets::models::unit_square(*device);
+void VideoRenderSystem::create_objects(Assets& assets) {
+    video_object.model = assets.get_unit_square_model(*device);
     video_object.scalar = { 1.0, 1.0, 0.0 };
     video_object.translation = { 0.0, 0.0, 0.9 };
 }
 
-void VideoRenderSystem::create_render_system(const vk::UniqueRenderPass& render_pass) {
+void VideoRenderSystem::create_render_system(const vk::UniqueRenderPass& render_pass,
+                                             Assets& assets) {
     render_system = aglea::RenderSystem(
         *device, { set.get_descriptor_set_layout(), texture.get_descriptor_set_layout() },
-        render_pass, assets::shaders::video_vert(), assets::shaders::video_frag());
+        render_pass, assets.get_video_vertex_shader(), assets.get_video_fragment_shader());
 }
 
 void VideoRenderSystem::create_staging_buffers() {

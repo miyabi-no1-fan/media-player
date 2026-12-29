@@ -30,6 +30,7 @@
 #include <cstdint>
 #include <vulkan/vulkan.hpp>
 
+#include "assets.hpp"
 #include "decoder.hpp"
 
 class VideoRenderSystem {
@@ -74,16 +75,16 @@ class VideoRenderSystem {
 
    public:
     VideoRenderSystem(const aglea::Device* device, const vk::UniqueRenderPass& render_pass,
-                      aglea::DescriptorPool& descriptor_pool);
+                      aglea::DescriptorPool& descriptor_pool, Assets& assets);
 
     // after begin render pass
     void render(aglea::Renderer& renderer, const UniqueAVFrame& frame,
                 const aglea::mat2& transformation);
 
    private:
-    void create_objects();
+    void create_objects(Assets& assets);
     void create_textures(aglea::DescriptorPool& descriptor_pool);
-    void create_render_system(const vk::UniqueRenderPass& render_pass);
+    void create_render_system(const vk::UniqueRenderPass& render_pass, Assets& assets);
     void create_staging_buffers();
 
     void create_textures_images(std::uint32_t frame_index);

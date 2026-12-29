@@ -22,63 +22,54 @@
 #include <span>
 #include <spanstream>
 
-namespace assets {
+#define shader_impl(name)                                                                         \
+    std::span<const char> Assets::get_##name##_vertex_shader() { return shaders::name##_vertex; } \
+    std::span<const char> Assets::get_##name##_fragment_shader() {                                \
+        return shaders::name##_fragment;                                                          \
+    }
+
+#define model_impl(name)                                                                    \
+    std::shared_ptr<aglea::Model> Assets::get_##name##_model(const aglea::Device& device) { \
+        if (this->name##_model != nullptr) return this->name##_model;                       \
+        auto strm = std::ispanstream(models::name);                                         \
+        return this->name##_model = aglea::Model::create_model_from_file(device, strm);     \
+    }
 
 namespace shaders {
 
-namespace src {
-static constexpr const char video_vert[] = {
+static constexpr const char video_vertex[] = {
 #embed "../assets/shaders/dist/video.vert.spv"
 };
-static constexpr const char video_frag[] = {
+static constexpr const char video_fragment[] = {
 #embed "../assets/shaders/dist/video.frag.spv"
 };
-namespace ui {
-static constexpr const char progress_bar_vert[] = {
-#embed "../assets/shaders/dist/ui/progress_bar.vert.spv"
-};
-static constexpr const char progress_bar_frag[] = {
-#embed "../assets/shaders/dist/ui/progress_bar.frag.spv"
-};
-static constexpr const char background_vert[] = {
+
+static constexpr const char ui_background_vertex[] = {
 #embed "../assets/shaders/dist/ui/background.vert.spv"
 };
-static constexpr const char background_frag[] = {
+static constexpr const char ui_background_fragment[] = {
 #embed "../assets/shaders/dist/ui/background.frag.spv"
 };
-}  // namespace ui
-}  // namespace src
 
-#define shader(name)                                                                  \
-    std::span<const char> name##_vert() { return assets::shaders::src::name##_vert; } \
-    std::span<const char> name##_frag() { return assets::shaders::src::name##_frag; }
-
-shader(video) shader(ui::progress_bar) shader(ui::background)
+static constexpr const char ui_progress_bar_vertex[] = {
+#embed "../assets/shaders/dist/ui/progress_bar.vert.spv"
+};
+static constexpr const char ui_progress_bar_fragment[] = {
+#embed "../assets/shaders/dist/ui/progress_bar.frag.spv"
+};
 
 }  // namespace shaders
 
 namespace models {
 
-namespace src {
 static constexpr const char unit_square[] = {
 #embed "../assets/models/unit_square.obj"
 };
-}  // namespace src
-
-#define model(name)                                                               \
-    namespace loaded {                                                            \
-    static std::shared_ptr<aglea::Model> name = nullptr;                          \
-    }                                                                             \
-    std::shared_ptr<aglea::Model> name(const aglea::Device& device) {             \
-        if (loaded::name) return loaded::name;                                    \
-        auto strm = std::ispanstream(src::name);                                  \
-        return loaded::name = aglea::Model::create_model_from_file(device, strm); \
-    }
-
-model(unit_square)
 
 }  // namespace models
 
-AssetsContext::~AssetsContext() { models::loaded::unit_square.reset(); }
+shader_impl(video);
+shader_impl(ui_progress_bar);
+shader_impl(ui_background);
 
-}  // namespace assets
+model_impl(unit_square);

@@ -40,7 +40,7 @@ class Video {
     aglea::Device device;
     aglea::Renderer renderer;
     aglea::DescriptorPool descriptor_pool;
-    assets::AssetsContext assets_ctx;
+    Assets assets;
     VideoRenderSystem video_render_system;
     UiRenderSystem ui_render_system;
 
@@ -67,8 +67,9 @@ class Video {
                               .add_pool_size(vk::DescriptorType::eCombinedImageSampler,
                                              aglea::SwapChain::MAX_FRAMES_IN_FLIGHT * 3)
                               .build(&device)),
-          video_render_system(&device, renderer.render_pass(), descriptor_pool),
-          ui_render_system(device, renderer.render_pass(), descriptor_pool),
+          assets(),
+          video_render_system(&device, renderer.render_pass(), descriptor_pool, assets),
+          ui_render_system(device, renderer.render_pass(), descriptor_pool, assets),
           controller(window, state, [this](auto v) { seek(v); }, duration_us) {}
 
     ~Video() { device.get_logical_device()->waitIdle(); }

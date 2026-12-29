@@ -28,6 +28,8 @@
 #include <cstdint>
 #include <vulkan/vulkan.hpp>
 
+#include "assets.hpp"
+
 class UiRenderSystem {
     class ProgressBar {
         std::array<aglea::Buffer, aglea::SwapChain::MAX_FRAMES_IN_FLIGHT> ubo_buffer;
@@ -44,7 +46,7 @@ class UiRenderSystem {
 
        public:
         ProgressBar(const aglea::Device& device, const vk::UniqueRenderPass& render_pass,
-                    aglea::DescriptorPool& descriptor_pool);
+                    aglea::DescriptorPool& descriptor_pool, Assets& assets);
         void render(aglea::Renderer& renderer, float progress, bool should_hide);
     } progress_bar;
 
@@ -62,7 +64,7 @@ class UiRenderSystem {
 
        public:
         Background(const aglea::Device& device, const vk::UniqueRenderPass& render_pass,
-                   aglea::DescriptorPool& descriptor_pool);
+                   aglea::DescriptorPool& descriptor_pool, Assets& assets);
         void render(aglea::Renderer& renderer, bool should_hide);
     } background;
 
@@ -71,7 +73,7 @@ class UiRenderSystem {
 
    public:
     UiRenderSystem(const aglea::Device& device, const vk::UniqueRenderPass& render_pass,
-                   aglea::DescriptorPool& descriptor_pool);
+                   aglea::DescriptorPool& descriptor_pool, Assets& assets);
 
     // after begin render pass
     void render(aglea::Renderer& renderer, float progress, bool should_hide);
